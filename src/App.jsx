@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  LayoutGrid,
   Gamepad2,
   Wrench,
   Search,
@@ -152,8 +151,12 @@ export default function App() {
       {/* Desktop / Tablet Persistent Left Sidebar */}
       <aside className="hidden md:flex md:flex-col md:w-60 shrink-0 min-h-screen bg-surface-container border-r border-outline-variant p-4 sticky top-0 self-start">
         <div className="flex items-center gap-2.5 px-2 py-2 mb-6">
-          <div className="w-10 h-10 rounded-md bg-primary-container border border-outline-variant flex items-center justify-center shrink-0">
-            <LayoutGrid className="w-5 h-5 text-primary" />
+          <div className="w-10 h-10 rounded-md bg-white border border-outline-variant overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/assets/aistudio/Gemini_Generated_Image_4qkwnb4qkwnb4qkw_8291a664.jpg"
+              alt="RayzenStore logo"
+              className="w-full h-full object-cover object-[50%_41%] scale-[2.3] origin-[50%_41%]"
+            />
           </div>
           <div>
             <div className="font-headline text-[18px] font-semibold text-on-surface leading-tight">
@@ -200,8 +203,12 @@ export default function App() {
         {!selectedApp && (
           <header className="flex md:hidden items-center justify-between px-4 py-2.5 border-b border-outline-variant bg-surface sticky top-0 z-20">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-sm bg-primary-container border border-outline-variant flex items-center justify-center">
-                <LayoutGrid className="w-4 h-4 text-primary" />
+              <div className="w-8 h-8 rounded-sm bg-white border border-outline-variant overflow-hidden flex items-center justify-center shrink-0">
+                <img
+                  src="/assets/aistudio/Gemini_Generated_Image_4qkwnb4qkwnb4qkw_8291a664.jpg"
+                  alt="RayzenStore logo"
+                  className="w-full h-full object-cover object-[50%_41%] scale-[2.3] origin-[50%_41%]"
+                />
               </div>
               <span className="font-headline text-[18px] font-semibold text-on-surface">
                 RayzenStore

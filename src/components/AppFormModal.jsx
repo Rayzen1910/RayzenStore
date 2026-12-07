@@ -86,6 +86,10 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.apk')) {
+      showToast('Please select a valid .apk file', 'error');
+      return;
+    }
     const sizeMb = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
     setApkSize(sizeMb);
     setApkLabel(file.name);
@@ -233,7 +237,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
             <input
               ref={apkInputRef}
               type="file"
-              accept=".apk"
+              accept="*/*"
               className="hidden"
               onChange={handleApkChange}
             />
