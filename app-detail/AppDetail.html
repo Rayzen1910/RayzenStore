@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtarStore — App Detail</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#131314',
+            'surface-container': '#1E1F22',
+            'surface-container-high': '#26282C',
+            'surface-container-highest': '#303238',
+            'on-surface': '#E5E2E3',
+            'on-surface-variant': '#A8ABB4',
+            'outline': '#747780',
+            'outline-variant': '#2E3035',
+            'primary': '#A8C7FA',
+            'on-primary': '#041E49',
+            'primary-container': '#0A315B',
+            'on-primary-container': '#D5E3FF',
+            'secondary': '#BCC7DD',
+            'on-secondary': '#111C2C',
+            'secondary-container': '#263142',
+            'on-secondary-container': '#D8E3FA',
+            'error': '#FFB4AB',
+            'on-error': '#690005',
+            'error-container': '#93000A',
+            'on-error-container': '#FFDAD6',
+            'success': '#81C995',
+            'on-success': '#00391A',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '16px',
+            'lg': '20px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '220ms',
+            'surface-exit': '150ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop / Tablet Persistent Left Sidebar (>=768px) -->
+    <aside class="hidden md:flex md:flex-col md:w-60 shrink-0 min-h-screen bg-surface-container border-r border-outline-variant p-md sticky top-0 self-start">
+      <div class="flex items-center gap-sm px-sm py-sm mb-lg">
+        <div class="w-10 h-10 rounded-md bg-primary-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">apps</span>
+        </div>
+        <div>
+          <div class="font-headline text-title-lg text-on-surface">AtarStore</div>
+          <div class="font-label text-label-md text-on-surface-variant">Rayzen Studio</div>
+        </div>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex flex-col gap-xs flex-1">
+        <a href="../storefront-home/StorefrontHome.html?tab=games" data-nav="games" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_esports</span>
+          <span class="font-label text-label-lg">Games</span>
+        </a>
+        <a href="../storefront-home/StorefrontHome.html?tab=tools" data-nav="tools" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+          <span class="font-label text-label-lg">Tools</span>
+        </a>
+        <a href="../storefront-home/StorefrontHome.html?tab=search" data-nav="search" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          <span class="font-label text-label-lg">Search</span>
+        </a>
+        <a href="../admin-mode/AdminMode.html" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+          <span class="font-label text-label-lg">Admin</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Detail Content -->
+    <main class="flex-1 min-w-0 pb-2xl md:pb-xl">
+      <!-- Top Contextual App Bar -->
+      <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur border-b border-outline-variant">
+        <div class="max-w-4xl mx-auto px-md md:px-xl py-sm flex items-center justify-between">
+          <a href="../storefront-home/StorefrontHome.html" aria-label="Back to storefront" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex items-center gap-xs">
+            <a id="edit-in-admin-link" href="../admin-mode/AdminMode.html" aria-label="Edit in Admin" title="Edit in Admin" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+            </a>
+            <button type="button" onclick="shareApp()" aria-label="Share app" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">share</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="detail-container" class="max-w-4xl mx-auto px-md md:px-xl py-lg flex flex-col gap-lg">
+
+        <!-- App Header Section -->
+        <section class="flex items-start gap-md md:gap-lg">
+          <img id="detail-icon" src="" alt="App icon" class="w-20 h-20 md:w-24 md:h-24 rounded-md object-cover border border-outline-variant shrink-0 bg-surface-container">
+          <div class="min-w-0 flex-1">
+            <h1 id="detail-name" class="font-headline text-headline-lg text-on-surface text-balance">Loading...</h1>
+            <p id="detail-developer" class="font-label text-label-lg text-primary mt-xs">Rayzen Studio</p>
+            <div id="detail-badges" class="flex flex-wrap items-center gap-xs mt-sm"></div>
+          </div>
+        </section>
+
+        <!-- 3-Column Stats Bar -->
+        <section aria-label="App specifications" class="grid grid-cols-3 divide-x divide-outline-variant rounded-md bg-surface-container border border-outline-variant py-md">
+          <div class="flex flex-col items-center justify-center px-sm text-center">
+            <span class="font-label text-label-md text-on-surface-variant">Platform</span>
+            <span id="stat-platform" class="font-title text-title-md text-on-surface mt-xs">—</span>
+          </div>
+          <div class="flex flex-col items-center justify-center px-sm text-center">
+            <span class="font-label text-label-md text-on-surface-variant">Version</span>
+            <span id="stat-version" class="font-title text-title-md text-on-surface mt-xs tabular-nums">—</span>
+          </div>
+          <div class="flex flex-col items-center justify-center px-sm text-center">
+            <span class="font-label text-label-md text-on-surface-variant">Size</span>
+            <span id="stat-size" class="font-title text-title-md text-on-surface mt-xs tabular-nums">—</span>
+          </div>
+        </section>
+
+        <!-- Primary & Secondary Action Buttons + GitHub Card -->
+        <section class="flex flex-col gap-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+            <button id="btn-install-apk" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span class="font-label text-label-lg">Install APK</span>
+            </button>
+            <button id="btn-open-web" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded-full border border-outline-variant bg-surface-container text-primary hover:bg-surface-container-high transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              <span class="font-label text-label-lg">Open Web App</span>
+            </button>
+          </div>
+
+          <button id="btn-github" type="button" class="w-full text-left flex items-center justify-between gap-md rounded-md bg-surface-container border border-outline-variant px-md py-sm min-h-[48px] hover:bg-surface-container-high transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <svg class="w-5 h-5 text-on-surface shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+              </svg>
+              <span class="font-label text-label-lg text-on-surface">View Source Code on GitHub</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+        </section>
+
+        <!-- Adaptive Screenshot Carousel -->
+        <section aria-label="Screenshots" class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-lg text-on-surface">Screenshots</h2>
+            <span class="font-label text-label-md text-on-surface-variant">Tap to expand</span>
+          </div>
+
+          <div id="screenshots-carousel" class="flex items-center gap-md overflow-x-auto no-scrollbar pb-sm"></div>
+        </section>
+
+        <!-- About This App Section -->
+        <section aria-label="About this app" class="rounded-lg bg-surface-container border border-outline-variant p-lg flex flex-col gap-md">
+          <h2 class="font-headline text-title-lg text-on-surface">About this app</h2>
+          <p id="detail-description" class="text-body-md text-on-surface-variant text-pretty max-w-prose"></p>
+          <div class="pt-md border-t border-outline-variant flex flex-col gap-xs">
+            <h3 id="detail-whatsnew-title" class="font-title text-title-md text-on-surface">What's new</h3>
+            <ul id="detail-changelog" class="list-disc pl-lg text-body-md text-on-surface-variant flex flex-col gap-xs"></ul>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar (<768px) -->
+    <nav aria-label="Bottom navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container border-t border-outline-variant px-sm py-xs grid grid-cols-4">
+      <a href="../storefront-home/StorefrontHome.html?tab=games" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-primary">
+        <span class="px-md py-xs rounded-full bg-primary-container inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">sports_esports</span>
+        </span>
+        <span class="font-label text-label-md">Games</span>
+      </a>
+      <a href="../storefront-home/StorefrontHome.html?tab=tools" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-on-surface-variant">
+        <span class="px-md py-xs rounded-full inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+        </span>
+        <span class="font-label text-label-md">Tools</span>
+      </a>
+      <a href="../storefront-home/StorefrontHome.html?tab=search" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-on-surface-variant">
+        <span class="px-md py-xs rounded-full inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </span>
+        <span class="font-label text-label-md">Search</span>
+      </a>
+      <a href="../admin-mode/AdminMode.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-on-surface-variant">
+        <span class="px-md py-xs rounded-full inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+        </span>
+        <span class="font-label text-label-md">Admin</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- Screenshot Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-surface/95 backdrop-blur-sm items-center justify-center p-md" onclick="if(event.target===this) closeLightbox()">
+    <button type="button" onclick="closeLightbox()" aria-label="Close screenshot" class="fixed top-md right-md w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container-high">
+      <span class="material-symbols-outlined text-[22px]">close</span>
+    </button>
+    <img id="lightbox-img" src="" alt="Expanded screenshot" class="max-h-[85vh] max-w-[92vw] rounded-lg border border-outline-variant object-contain">
+  </div>
+
+  <script src="../shared/store.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const currentApp = AtarStore.getAppById(params.get('id'));
+
+    function renderDetail(app) {
+      if (!app) {
+        document.getElementById('detail-container').innerHTML = `
+          <div class="rounded-lg bg-surface-container border border-outline-variant p-xl text-center flex flex-col items-center gap-md">
+            <span class="material-symbols-outlined text-[36px] text-on-surface-variant">apps</span>
+            <p class="text-body-lg text-on-surface">No app selected or store is empty.</p>
+            <a href="../storefront-home/StorefrontHome.html" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-lg">Back to Storefront</a>
+          </div>
+        `;
+        return;
+      }
+
+      document.title = `AtarStore — ${app.name}`;
+      document.getElementById('edit-in-admin-link').href = `../admin-mode/AdminMode.html?edit=${encodeURIComponent(app.id)}`;
+
+      // Highlight active sidebar tab matching app.tab
+      document.querySelectorAll('aside nav a[data-nav]').forEach(link => {
+        const isCurrent = link.dataset.nav === app.tab;
+        link.classList.toggle('bg-primary-container', isCurrent);
+        link.classList.toggle('text-primary', isCurrent);
+        link.classList.toggle('text-on-surface-variant', !isCurrent);
+      });
+
+      document.getElementById('detail-icon').src = app.icon || AtarStore.DEFAULT_ICON;
+      document.getElementById('detail-name').textContent = app.name;
+      document.getElementById('detail-developer').textContent = app.developer || 'Rayzen Studio';
+
+      const badges = [];
+      if (app.platforms.includes('web')) {
+        badges.push(`<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant">
+          <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">language</span>
+          <span class="font-label text-label-md">Web</span>
+        </span>`);
+      }
+      if (app.platforms.includes('apk')) {
+        badges.push(`<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface-variant">
+          <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">android</span>
+          <span class="font-label text-label-md">APK</span>
+        </span>`);
+      }
+      document.getElementById('detail-badges').innerHTML = badges.join('');
+
+      const platformLabel = app.platforms.includes('web') && app.platforms.includes('apk')
+        ? 'Web & APK'
+        : app.platforms.includes('apk')
+        ? 'Android APK'
+        : 'Web App';
+      document.getElementById('stat-platform').textContent = platformLabel;
+      document.getElementById('stat-version').textContent = app.version || 'v1.0.0';
+      document.getElementById('stat-size').textContent = app.size || 'Web App';
+
+      const installBtn = document.getElementById('btn-install-apk');
+      if (app.platforms.includes('apk')) {
+        installBtn.onclick = () => AtarStore.triggerApkDownload(app);
+      } else {
+        installBtn.classList.add('opacity-50');
+        installBtn.onclick = () => AtarStore.showToast('APK build is not available for this Web-only app.', 'info');
+      }
+
+      const openWebBtn = document.getElementById('btn-open-web');
+      if (app.platforms.includes('web')) {
+        openWebBtn.onclick = () => AtarStore.openWebAppPreview(app);
+      } else {
+        openWebBtn.classList.add('opacity-50');
+        openWebBtn.onclick = () => AtarStore.showToast('Web build is not enabled for this APK-only app.', 'info');
+      }
+
+      document.getElementById('btn-github').onclick = () => {
+        const url = app.githubUrl || 'https://github.com';
+        if (app.isBuiltInDemo) {
+          AtarStore.showToast(`Repository: ${url}`, 'info');
+        } else {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
+      };
+
+      const carousel = document.getElementById('screenshots-carousel');
+      const shots = Array.isArray(app.screenshots) ? app.screenshots : [];
+      if (shots.length === 0) {
+        carousel.innerHTML = `<p class="text-body-md text-on-surface-variant">No screenshots uploaded yet.</p>`;
+      } else {
+        carousel.innerHTML = shots.map(shot => {
+          const aspectClass = shot.ratio === '16:9' ? 'aspect-[16/9]' : 'aspect-[9/16]';
+          return `
+            <button type="button" onclick="openLightbox('${shot.src}')" class="shrink-0 h-72 ${aspectClass} rounded-md overflow-hidden border border-outline-variant bg-surface-container hover:border-primary transition-colors">
+              <img src="${shot.src}" alt="${AtarStore.escapeHtml(shot.name || app.name)}" class="w-full h-full object-contain">
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('detail-description').textContent = app.description || app.tagline || 'No description provided.';
+      document.getElementById('detail-whatsnew-title').textContent = `What's new in ${app.version || 'latest'}`;
+      const changelog = Array.isArray(app.changelog) && app.changelog.length
+        ? app.changelog
+        : ['Initial release on AtarStore.'];
+      document.getElementById('detail-changelog').innerHTML = changelog.map(item => `<li>${AtarStore.escapeHtml(item)}</li>`).join('');
+    }
+
+    function openLightbox(src) {
+      const modal = document.getElementById('lightbox-modal');
+      document.getElementById('lightbox-img').src = src;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function shareApp() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(
+          () => AtarStore.showToast('App link copied to clipboard', 'success'),
+          () => AtarStore.showToast('App link copied to clipboard', 'success')
+        );
+      } else {
+        AtarStore.showToast('App link ready to share', 'success');
+      }
+    }
+
+    renderDetail(currentApp);
+  </script>
+</body>
+</html>

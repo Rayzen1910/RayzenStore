@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AtarStore — Admin Mode</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#131314',
+            'surface-container': '#1E1F22',
+            'surface-container-high': '#26282C',
+            'surface-container-highest': '#303238',
+            'on-surface': '#E5E2E3',
+            'on-surface-variant': '#A8ABB4',
+            'outline': '#747780',
+            'outline-variant': '#2E3035',
+            'primary': '#A8C7FA',
+            'on-primary': '#041E49',
+            'primary-container': '#0A315B',
+            'on-primary-container': '#D5E3FF',
+            'secondary': '#BCC7DD',
+            'on-secondary': '#111C2C',
+            'secondary-container': '#263142',
+            'on-secondary-container': '#D8E3FA',
+            'error': '#FFB4AB',
+            'on-error': '#690005',
+            'error-container': '#93000A',
+            'on-error-container': '#FFDAD6',
+            'success': '#81C995',
+            'on-success': '#00391A',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '16px',
+            'lg': '20px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '220ms',
+            'surface-exit': '150ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop / Tablet Persistent Left Sidebar (>=768px) -->
+    <aside class="hidden md:flex md:flex-col md:w-60 shrink-0 min-h-screen bg-surface-container border-r border-outline-variant p-md sticky top-0 self-start">
+      <div class="flex items-center gap-sm px-sm py-sm mb-lg">
+        <div class="w-10 h-10 rounded-md bg-primary-container border border-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">apps</span>
+        </div>
+        <div>
+          <div class="font-headline text-title-lg text-on-surface">AtarStore</div>
+          <div class="font-label text-label-md text-on-surface-variant">Rayzen Studio</div>
+        </div>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex flex-col gap-xs flex-1">
+        <a href="../storefront-home/StorefrontHome.html?tab=games" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_esports</span>
+          <span class="font-label text-label-lg">Games</span>
+        </a>
+        <a href="../storefront-home/StorefrontHome.html?tab=tools" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+          <span class="font-label text-label-lg">Tools</span>
+        </a>
+        <a href="../storefront-home/StorefrontHome.html?tab=search" class="flex items-center gap-md px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          <span class="font-label text-label-lg">Search</span>
+        </a>
+        <a href="../admin-mode/AdminMode.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-full bg-primary-container text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">admin_panel_settings</span>
+          <span class="font-label text-label-lg">Admin</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Admin Content -->
+    <main class="flex-1 min-w-0 pb-2xl md:pb-xl">
+      <!-- Mobile Top Brand Header (<768px) -->
+      <header class="flex md:hidden items-center justify-between px-md py-sm border-b border-outline-variant bg-surface sticky top-0 z-20">
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-sm bg-primary-container border border-outline-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">apps</span>
+          </div>
+          <span class="font-headline text-title-lg text-on-surface">AtarStore</span>
+        </div>
+        <span class="font-label text-label-md text-on-surface-variant">Admin</span>
+      </header>
+
+      <div class="max-w-4xl mx-auto px-md md:px-xl py-lg">
+
+        <!-- State 1: Admin Key Lock Screen -->
+        <section id="admin-lock-screen" class="hidden flex-col items-center justify-center py-2xl">
+          <div class="w-full max-w-md rounded-xl bg-surface-container border border-outline-variant p-xl flex flex-col gap-lg">
+            <div class="flex flex-col items-center text-center gap-sm">
+              <div class="w-14 h-14 rounded-full bg-primary-container border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary text-[26px]" aria-hidden="true">lock</span>
+              </div>
+              <h1 class="font-headline text-headline-md text-on-surface">Admin Mode</h1>
+              <p class="text-body-md text-on-surface-variant">Enter your studio key to add, edit, or remove store releases.</p>
+            </div>
+
+            <form onsubmit="handleUnlock(event)" class="flex flex-col gap-md">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-on-surface-variant">Admin Key</span>
+                <input id="admin-key-input" type="password" placeholder='Enter Admin Key (try "atarapp")' autocomplete="current-password" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+              <p id="lock-error" class="hidden text-body-md text-error">Incorrect key. Try "atarapp".</p>
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_open</span>
+                <span class="font-label text-label-lg">Unlock Admin</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- State 2: Unlocked Admin Dashboard -->
+        <section id="admin-unlocked-screen" class="flex flex-col gap-lg">
+          <div class="flex flex-wrap items-center justify-between gap-md">
+            <div>
+              <div class="flex items-center gap-sm">
+                <h1 class="font-headline text-headline-md text-on-surface">Manage Releases</h1>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container border border-outline-variant text-success">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                  <span class="font-label text-label-md">Unlocked</span>
+                </span>
+              </div>
+              <p class="text-body-md text-on-surface-variant mt-xs">Edit app metadata, upload new APKs, or publish web builds.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-sm">
+              <button type="button" onclick="resetDemo()" class="inline-flex items-center gap-xs px-md py-sm min-h-[40px] rounded-full border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+                <span class="font-label text-label-lg">Reset Demo</span>
+              </button>
+              <button type="button" onclick="lockAdmin()" class="inline-flex items-center gap-xs px-md py-sm min-h-[40px] rounded-full border border-outline-variant bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                <span class="font-label text-label-lg">Lock</span>
+              </button>
+              <button type="button" onclick="openAppModal()" class="inline-flex items-center gap-xs px-md py-sm min-h-[40px] rounded-full bg-primary text-on-primary hover:opacity-90 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span class="font-label text-label-lg">New App</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Manageable App List -->
+          <ul id="admin-app-list" class="flex flex-col gap-sm"></ul>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Floating Action Button ("+") -->
+    <button id="admin-fab" type="button" onclick="openAppModal()" aria-label="Add new app" class="fixed bottom-20 md:bottom-lg right-lg z-30 w-14 h-14 rounded-md bg-primary text-on-primary shadow-lg flex items-center justify-center hover:opacity-90 transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+    </button>
+
+    <!-- Mobile Bottom Navigation Bar (<768px) -->
+    <nav aria-label="Bottom navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container border-t border-outline-variant px-sm py-xs grid grid-cols-4">
+      <a href="../storefront-home/StorefrontHome.html?tab=games" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-on-surface-variant">
+        <span class="px-md py-xs rounded-full inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_esports</span>
+        </span>
+        <span class="font-label text-label-md">Games</span>
+      </a>
+      <a href="../storefront-home/StorefrontHome.html?tab=tools" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-on-surface-variant">
+        <span class="px-md py-xs rounded-full inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">build</span>
+        </span>
+        <span class="font-label text-label-md">Tools</span>
+      </a>
+      <a href="../storefront-home/StorefrontHome.html?tab=search" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-on-surface-variant">
+        <span class="px-md py-xs rounded-full inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </span>
+        <span class="font-label text-label-md">Search</span>
+      </a>
+      <a href="../admin-mode/AdminMode.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-primary">
+        <span class="px-md py-xs rounded-full bg-primary-container inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">admin_panel_settings</span>
+        </span>
+        <span class="font-label text-label-md">Admin</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- Add / Edit App Modal -->
+  <dialog id="app-editor-modal" aria-labelledby="modal-title" class="w-full max-w-2xl rounded-xl bg-surface-container border border-outline-variant p-0 text-on-surface backdrop:bg-surface/80">
+    <div class="p-lg flex flex-col gap-lg">
+      <header class="flex items-center justify-between gap-md">
+        <h2 id="modal-title" class="font-headline text-title-lg text-on-surface">Add / Edit App</h2>
+        <button type="button" onclick="closeAppModal()" aria-label="Close modal" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <form id="app-editor-form" onsubmit="handleSaveApp(event)" class="flex flex-col gap-md">
+        <input id="modal-app-id" type="hidden" value="">
+        <input id="logo-file-input" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+        <input id="apk-file-input" type="file" accept=".apk" class="hidden" onchange="handleApkUpload(event)">
+        <input id="banner-file-input" type="file" accept="image/*" class="hidden" onchange="handleBannerUpload(event)">
+        <input id="screenshot-file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotUpload(event)">
+
+        <!-- App Logo Upload + Name/Category -->
+        <div class="flex flex-col sm:flex-row items-start gap-md">
+          <div class="flex flex-col items-center gap-xs shrink-0">
+            <img id="modal-logo-preview" src="" alt="App logo preview" class="w-20 h-20 rounded-md object-cover border border-outline-variant bg-surface">
+            <button type="button" onclick="document.getElementById('logo-file-input').click()" class="text-label-md font-label text-primary hover:underline">Change Logo</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md flex-1 w-full">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface-variant">App Name</span>
+              <input id="modal-app-name" type="text" required placeholder="e.g. Orbit Dash" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface-variant">Category</span>
+              <select id="modal-app-tab" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option value="games">Games</option>
+                <option value="tools">Tools</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Platform Checkboxes + Version -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md items-end">
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface-variant">Platforms</span>
+            <div class="flex items-center gap-lg py-sm">
+              <label class="inline-flex items-center gap-sm cursor-pointer">
+                <input id="modal-plat-web" type="checkbox" checked class="rounded bg-surface border-outline-variant text-primary focus:ring-primary">
+                <span class="text-body-md text-on-surface">Web</span>
+              </label>
+              <label class="inline-flex items-center gap-sm cursor-pointer">
+                <input id="modal-plat-apk" type="checkbox" checked class="rounded bg-surface border-outline-variant text-primary focus:ring-primary">
+                <span class="text-body-md text-on-surface">App (APK)</span>
+              </label>
+            </div>
+          </div>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface-variant">Version</span>
+            <input id="modal-app-version" type="text" placeholder="v1.0.0" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+        </div>
+
+        <!-- URLs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface-variant">Vercel URL</span>
+            <input id="modal-vercel-url" type="url" placeholder="https://your-app.vercel.app" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-surface-variant">GitHub Repository URL</span>
+            <input id="modal-github-url" type="url" placeholder="https://github.com/..." class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+        </div>
+
+        <!-- Direct .apk Dropzone & Banner Upload -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <button type="button" onclick="document.getElementById('apk-file-input').click()" class="text-left rounded-md border border-dashed border-outline-variant bg-surface p-md flex flex-col gap-xs hover:border-primary transition-colors">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-label text-label-md text-on-surface">Direct .apk Upload</span>
+              <span id="modal-apk-size" class="font-label text-label-md text-primary tabular-nums">11.8 MB</span>
+            </div>
+            <p id="modal-apk-name" class="text-body-md text-on-surface-variant truncate w-full">Click to select .apk file</p>
+          </button>
+          <button type="button" onclick="document.getElementById('banner-file-input').click()" class="text-left rounded-md border border-dashed border-outline-variant bg-surface p-md flex flex-col gap-xs hover:border-primary transition-colors">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-label text-label-md text-on-surface">Banner Image</span>
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">image</span>
+            </div>
+            <p id="modal-banner-name" class="text-body-md text-on-surface-variant truncate w-full">Click to upload 16:9 banner</p>
+          </button>
+        </div>
+
+        <!-- Multi-screenshot uploader -->
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Screenshots</span>
+          <div id="modal-screenshots-list" class="flex flex-wrap items-center gap-sm p-sm rounded-md bg-surface border border-outline-variant"></div>
+        </div>
+
+        <!-- Description -->
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Description</span>
+          <textarea id="modal-app-description" rows="3" placeholder="Describe your app..." class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"></textarea>
+        </label>
+
+        <footer class="flex items-center justify-end gap-sm pt-sm">
+          <button type="button" onclick="closeAppModal()" class="px-lg py-sm min-h-[44px] rounded-full text-on-surface-variant hover:bg-surface-container-high">
+            <span class="font-label text-label-lg">Cancel</span>
+          </button>
+          <button type="submit" class="px-lg py-sm min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90">
+            <span class="font-label text-label-lg">Save Release</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Delete Confirmation Dialog -->
+  <dialog id="delete-confirm-modal" aria-labelledby="delete-modal-title" class="w-full max-w-sm rounded-xl bg-surface-container border border-outline-variant p-lg text-on-surface backdrop:bg-surface/80">
+    <div class="flex flex-col gap-md">
+      <div class="flex items-center gap-sm text-error">
+        <span class="material-symbols-outlined text-[24px]">delete_forever</span>
+        <h2 id="delete-modal-title" class="font-headline text-title-lg text-on-surface">Delete Release?</h2>
+      </div>
+      <p id="delete-modal-desc" class="text-body-md text-on-surface-variant">This will remove the app from AtarStore.</p>
+      <div class="flex items-center justify-end gap-sm pt-xs">
+        <button type="button" onclick="document.getElementById('delete-confirm-modal').close()" class="px-md py-sm rounded-full text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="px-md py-sm rounded-full bg-error text-on-error hover:opacity-90 font-label text-label-lg">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../shared/store.js"></script>
+  <script>
+    let draftIcon = AtarStore.DEFAULT_ICON;
+    let draftBanner = AtarStore.DEFAULT_BANNER;
+    let draftBannerName = 'orbit_dash_hero.svg';
+    let draftApkName = 'app-release.apk';
+    let draftApkSize = '11.8 MB';
+    let draftScreenshots = [];
+    let pendingDeleteId = null;
+
+    function lockAdmin() {
+      document.getElementById('admin-unlocked-screen').classList.add('hidden');
+      document.getElementById('admin-fab').classList.add('hidden');
+      document.getElementById('admin-lock-screen').classList.remove('hidden');
+      document.getElementById('admin-lock-screen').classList.add('flex');
+      document.getElementById('admin-key-input').value = '';
+      document.getElementById('lock-error').classList.add('hidden');
+    }
+
+    function handleUnlock(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-key-input').value.trim();
+      const err = document.getElementById('lock-error');
+      if (val === 'atarapp') {
+        err.classList.add('hidden');
+        document.getElementById('admin-lock-screen').classList.add('hidden');
+        document.getElementById('admin-lock-screen').classList.remove('flex');
+        document.getElementById('admin-unlocked-screen').classList.remove('hidden');
+        document.getElementById('admin-fab').classList.remove('hidden');
+        AtarStore.showToast('Admin Mode unlocked', 'success');
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function resetDemo() {
+      AtarStore.resetApps();
+      renderAdminList();
+      AtarStore.showToast('Demo app restored', 'success');
+    }
+
+    function renderAdminList() {
+      const apps = AtarStore.getApps();
+      const list = document.getElementById('admin-app-list');
+
+      if (apps.length === 0) {
+        list.innerHTML = `
+          <li class="rounded-lg bg-surface-container border border-outline-variant p-xl text-center flex flex-col items-center gap-sm">
+            <span class="material-symbols-outlined text-[32px] text-on-surface-variant">apps</span>
+            <p class="text-body-md text-on-surface-variant">No releases in store yet.</p>
+            <button type="button" onclick="openAppModal()" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-lg">Create First App</button>
+          </li>
+        `;
+        return;
+      }
+
+      list.innerHTML = apps.map(app => {
+        const tabLabel = app.tab === 'tools' ? 'Tools' : 'Games';
+        return `
+          <li class="flex items-center justify-between gap-md p-sm rounded-md bg-surface-container border border-outline-variant">
+            <a href="../app-detail/AppDetail.html?id=${encodeURIComponent(app.id)}" class="flex items-center gap-md min-w-0 flex-1 group">
+              <img src="${app.icon || AtarStore.DEFAULT_ICON}" alt="${AtarStore.escapeHtml(app.name)} icon" class="w-14 h-14 rounded-md object-cover border border-outline-variant shrink-0">
+              <div class="min-w-0">
+                <span class="font-title text-title-md text-on-surface block truncate group-hover:text-primary transition-colors">${AtarStore.escapeHtml(app.name)}</span>
+                <span class="text-body-md text-on-surface-variant block">${tabLabel} • ${AtarStore.escapeHtml(app.version)} • ${AtarStore.escapeHtml(app.size)}</span>
+              </div>
+            </a>
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" onclick="openAppModal('${AtarStore.escapeHtml(app.id)}')" aria-label="Edit ${AtarStore.escapeHtml(app.name)}" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-primary hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+              </button>
+              <button type="button" onclick="confirmDelete('${AtarStore.escapeHtml(app.id)}')" aria-label="Delete ${AtarStore.escapeHtml(app.name)}" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-error hover:bg-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderScreenshotChips() {
+      const container = document.getElementById('modal-screenshots-list');
+      const chips = draftScreenshots.map((shot, idx) => `
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container-high border border-outline-variant">
+          <span class="font-label text-label-md text-on-surface">${AtarStore.escapeHtml(shot.name)}</span>
+          <span class="font-label text-label-md text-primary">${AtarStore.escapeHtml(shot.ratio)}</span>
+          <button type="button" onclick="removeScreenshot(${idx})" aria-label="Remove screenshot" class="text-on-surface-variant hover:text-error ml-xs">
+            <span class="material-symbols-outlined text-[15px]">close</span>
+          </button>
+        </span>
+      `).join('');
+
+      container.innerHTML = chips + `
+        <button type="button" onclick="document.getElementById('screenshot-file-input').click()" class="inline-flex items-center gap-xs px-sm py-xs rounded-full border border-outline-variant text-primary hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_photo_alternate</span>
+          <span class="font-label text-label-md">Add Screenshot</span>
+        </button>
+      `;
+    }
+
+    function removeScreenshot(index) {
+      draftScreenshots.splice(index, 1);
+      renderScreenshotChips();
+    }
+
+    function openAppModal(appId) {
+      const dialog = document.getElementById('app-editor-modal');
+      const title = document.getElementById('modal-title');
+      const app = appId ? AtarStore.getApps().find(a => a.id === appId) : null;
+
+      if (app) {
+        title.textContent = `Edit ${app.name}`;
+        document.getElementById('modal-app-id').value = app.id;
+        document.getElementById('modal-app-name').value = app.name;
+        document.getElementById('modal-app-tab').value = app.tab || 'games';
+        document.getElementById('modal-plat-web').checked = app.platforms.includes('web');
+        document.getElementById('modal-plat-apk').checked = app.platforms.includes('apk');
+        document.getElementById('modal-app-version').value = app.version || 'v1.0.0';
+        document.getElementById('modal-vercel-url').value = app.vercelUrl || '';
+        document.getElementById('modal-github-url').value = app.githubUrl || '';
+        document.getElementById('modal-app-description').value = app.description || '';
+        draftIcon = app.icon || AtarStore.DEFAULT_ICON;
+        draftBanner = app.banner || AtarStore.DEFAULT_BANNER;
+        draftBannerName = app.bannerName || 'hero_banner.jpg';
+        draftApkName = app.apkFileName || `${app.id}.apk`;
+        draftApkSize = app.size || '10.0 MB';
+        draftScreenshots = Array.isArray(app.screenshots) ? [...app.screenshots] : [];
+      } else {
+        title.textContent = 'Add New App';
+        document.getElementById('modal-app-id').value = '';
+        document.getElementById('modal-app-name').value = '';
+        document.getElementById('modal-app-tab').value = 'games';
+        document.getElementById('modal-plat-web').checked = true;
+        document.getElementById('modal-plat-apk').checked = true;
+        document.getElementById('modal-app-version').value = 'v1.0.0';
+        document.getElementById('modal-vercel-url').value = '';
+        document.getElementById('modal-github-url').value = '';
+        document.getElementById('modal-app-description').value = '';
+        draftIcon = AtarStore.DEFAULT_ICON;
+        draftBanner = AtarStore.DEFAULT_BANNER;
+        draftBannerName = 'Click to upload 16:9 banner';
+        draftApkName = 'Click to select .apk file';
+        draftApkSize = '10.0 MB';
+        draftScreenshots = [];
+      }
+
+      document.getElementById('modal-logo-preview').src = draftIcon;
+      document.getElementById('modal-apk-name').textContent = draftApkName;
+      document.getElementById('modal-apk-size').textContent = draftApkSize;
+      document.getElementById('modal-banner-name').textContent = draftBannerName;
+      renderScreenshotChips();
+      dialog.showModal();
+    }
+
+    function closeAppModal() {
+      document.getElementById('app-editor-modal').close();
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftIcon = reader.result;
+        document.getElementById('modal-logo-preview').src = draftIcon;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleBannerUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      draftBannerName = file.name;
+      document.getElementById('modal-banner-name').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => { draftBanner = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function handleApkUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      draftApkName = file.name;
+      draftApkSize = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+      document.getElementById('modal-apk-name').textContent = `${file.name} ready`;
+      document.getElementById('modal-apk-size').textContent = draftApkSize;
+    }
+
+    function handleScreenshotUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = img.width >= img.height ? '16:9' : '9:16';
+            draftScreenshots.push({ name: file.name, ratio, src: reader.result });
+            renderScreenshotChips();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function handleSaveApp(e) {
+      e.preventDefault();
+      const name = document.getElementById('modal-app-name').value.trim();
+      if (!name) return;
+
+      const platforms = [];
+      if (document.getElementById('modal-plat-web').checked) platforms.push('web');
+      if (document.getElementById('modal-plat-apk').checked) platforms.push('apk');
+      if (platforms.length === 0) {
+        AtarStore.showToast('Select at least one platform (Web or APK)', 'error');
+        return;
+      }
+
+      const existingId = document.getElementById('modal-app-id').value;
+      const existingApp = existingId ? AtarStore.getApps().find(a => a.id === existingId) : null;
+      const tab = document.getElementById('modal-app-tab').value;
+      let version = document.getElementById('modal-app-version').value.trim() || 'v1.0.0';
+      if (!version.startsWith('v')) version = 'v' + version;
+
+      const appData = {
+        id: existingId || AtarStore.slugify(name) + '-' + Date.now().toString().slice(-4),
+        name,
+        developer: existingApp?.developer || 'Rayzen Studio',
+        category: existingApp?.category || (tab === 'tools' ? 'Developer Tool' : 'Arcade Action'),
+        tab,
+        platforms,
+        version,
+        size: platforms.includes('apk') ? draftApkSize : 'Web App',
+        apkFileName: draftApkName,
+        bannerName: draftBannerName,
+        tagline: existingApp?.tagline || document.getElementById('modal-app-description').value.trim().slice(0, 90) || 'Published on AtarStore.',
+        description: document.getElementById('modal-app-description').value.trim(),
+        changelog: existingApp?.changelog || [`Released ${version} on AtarStore.`],
+        vercelUrl: document.getElementById('modal-vercel-url').value.trim(),
+        githubUrl: document.getElementById('modal-github-url').value.trim(),
+        icon: draftIcon,
+        banner: draftBanner,
+        screenshots: draftScreenshots,
+        isBuiltInDemo: existingApp?.isBuiltInDemo || false
+      };
+
+      AtarStore.saveApp(appData);
+      renderAdminList();
+      closeAppModal();
+      AtarStore.showToast(`${name} saved`, 'success');
+    }
+
+    function confirmDelete(appId) {
+      const app = AtarStore.getApps().find(a => a.id === appId);
+      if (!app) return;
+      pendingDeleteId = appId;
+      document.getElementById('delete-modal-desc').textContent = `Remove "${app.name}" (${app.version}) from AtarStore?`;
+      document.getElementById('delete-confirm-modal').showModal();
+    }
+
+    document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+      if (pendingDeleteId) {
+        AtarStore.deleteApp(pendingDeleteId);
+        pendingDeleteId = null;
+        renderAdminList();
+        AtarStore.showToast('Release deleted', 'info');
+      }
+      document.getElementById('delete-confirm-modal').close();
+    });
+
+    renderAdminList();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('edit')) {
+      openAppModal(params.get('edit'));
+    }
+  </script>
+</body>
+</html>
