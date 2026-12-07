@@ -155,6 +155,8 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
         initialApp?.id || null
       );
       onClose();
+    } catch {
+      showToast('Failed to save release', 'error');
     } finally {
       setSaving(false);
     }

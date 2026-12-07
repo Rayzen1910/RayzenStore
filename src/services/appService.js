@@ -117,7 +117,12 @@ export async function saveAppRecord(appPayload, existingId = null) {
   };
 
   if (!isFirebaseConfigured) {
-    const apps = readLocalApps();
+    let apps = readLocalApps();
+    if (cleanPayload.isFeatured) {
+      apps = apps.map((a) =>
+        a.category === cleanPayload.category ? { ...a, isFeatured: false } : a
+      );
+    }
     if (existingId) {
       const updated = apps.map((a) =>
         a.id === existingId ? { ...a, ...cleanPayload, id: existingId } : a
