@@ -63,8 +63,8 @@ export default function App() {
     try {
       const list = await fetchApps();
       setApps(list);
-    } catch {
-      showToast('Failed to load apps', 'error');
+    } catch (err) {
+      showToast(`Failed to load apps: ${err?.message || 'Check Supabase config'}`, 'error');
     } finally {
       setLoading(false);
     }
@@ -126,8 +126,8 @@ export default function App() {
         setSelectedApp(null);
       }
       showToast(`${target.name} deleted`, 'info');
-    } catch {
-      showToast('Failed to delete app', 'error');
+    } catch (err) {
+      showToast(`Failed to delete app: ${err?.message || 'Unknown error'}`, 'error');
     }
   };
 
