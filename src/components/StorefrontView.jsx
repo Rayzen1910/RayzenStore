@@ -57,7 +57,7 @@ export default function StorefrontView({
       {isSearch && (
         <section className="flex flex-col gap-2">
           <h1 className="font-headline text-[22px] font-semibold text-on-surface">
-            Search AtarStore
+            Search RayzenStore
           </h1>
           <label className="relative flex items-center">
             <SearchIcon className="w-5 h-5 text-on-surface-variant absolute left-4 pointer-events-none" />

@@ -202,7 +202,7 @@ export function triggerApkDownload(app, showToast) {
   const fileName = `${app.name.toLowerCase().replace(/\s+/g, '-')}-v${app.version}.apk`;
   const stub = new Blob(
     [
-      `AtarStore Demo APK Package\nApp: ${app.name}\nVersion: v${app.version}\nSize: ${app.apkSize}\n`,
+      `RayzenStore Demo APK Package\nApp: ${app.name}\nVersion: v${app.version}\nSize: ${app.apkSize}\n`,
     ],
     { type: 'application/vnd.android.package-archive' }
   );

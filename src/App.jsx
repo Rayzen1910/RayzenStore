@@ -157,7 +157,7 @@ export default function App() {
           </div>
           <div>
             <div className="font-headline text-[18px] font-semibold text-on-surface leading-tight">
-              AtarStore
+              RayzenStore
             </div>
             <div className="font-label text-[12px] text-on-surface-variant">
               Rayzen Studio
@@ -204,7 +204,7 @@ export default function App() {
                 <LayoutGrid className="w-4 h-4 text-primary" />
               </div>
               <span className="font-headline text-[18px] font-semibold text-on-surface">
-                AtarStore
+                RayzenStore
               </span>
             </div>
             <span className="font-label text-[12px] text-on-surface-variant">
@@ -215,7 +215,7 @@ export default function App() {
 
         {loading ? (
           <div className="max-w-4xl mx-auto px-4 md:px-8 py-12 flex items-center justify-center text-on-surface-variant text-[14px]">
-            Loading AtarStore...
+            Loading RayzenStore...
           </div>
         ) : selectedApp ? (
           <AppDetailView
@@ -321,7 +321,7 @@ export default function App() {
               </h2>
             </div>
             <p className="text-[14px] text-on-surface-variant">
-              Remove &ldquo;{deleteTarget.name}&rdquo; (v{deleteTarget.version}) from AtarStore?
+              Remove &ldquo;{deleteTarget.name}&rdquo; (v{deleteTarget.version}) from RayzenStore?
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
