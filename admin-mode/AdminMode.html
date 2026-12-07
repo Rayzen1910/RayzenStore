@@ -142,7 +142,7 @@
       <div class="max-w-4xl mx-auto px-md md:px-xl py-lg">
 
         <!-- State 1: Admin Key Lock Screen -->
-        <section id="admin-lock-screen" class="hidden flex-col items-center justify-center py-2xl">
+        <section id="admin-lock-screen" class="flex flex-col items-center justify-center py-2xl">
           <div class="w-full max-w-md rounded-xl bg-surface-container border border-outline-variant p-xl flex flex-col gap-lg">
             <div class="flex flex-col items-center text-center gap-sm">
               <div class="w-14 h-14 rounded-full bg-primary-container border border-outline-variant flex items-center justify-center">
@@ -155,7 +155,7 @@
             <form onsubmit="handleUnlock(event)" class="flex flex-col gap-md">
               <label class="flex flex-col gap-xs">
                 <span class="font-label text-label-md text-on-surface-variant">Admin Key</span>
-                <input id="admin-key-input" type="password" placeholder='Enter Admin Key (try "atarapp")' autocomplete="current-password" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <input id="admin-key-input" type="password" placeholder="Enter Admin Key" autocomplete="current-password" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
               </label>
               <p id="lock-error" class="hidden text-body-md text-error">Incorrect key. Try "atarapp".</p>
               <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90 transition-colors duration-state-change">
@@ -167,7 +167,7 @@
         </section>
 
         <!-- State 2: Unlocked Admin Dashboard -->
-        <section id="admin-unlocked-screen" class="flex flex-col gap-lg">
+        <section id="admin-unlocked-screen" class="hidden flex-col gap-lg">
           <div class="flex flex-wrap items-center justify-between gap-md">
             <div>
               <div class="flex items-center gap-sm">
@@ -204,7 +204,7 @@
     </main>
 
     <!-- Floating Action Button ("+") -->
-    <button id="admin-fab" type="button" onclick="openAppModal()" aria-label="Add new app" class="fixed bottom-20 md:bottom-lg right-lg z-30 w-14 h-14 rounded-md bg-primary text-on-primary shadow-lg flex items-center justify-center hover:opacity-90 transition-colors duration-state-change">
+    <button id="admin-fab" type="button" onclick="openAppModal()" aria-label="Add new app" class="hidden fixed bottom-20 md:bottom-lg right-lg z-30 w-14 h-14 rounded-md bg-primary text-on-primary shadow-lg flex items-center justify-center hover:opacity-90 transition-colors duration-state-change">
       <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
     </button>
 
@@ -376,8 +376,20 @@
     let draftScreenshots = [];
     let pendingDeleteId = null;
 
+    const ADMIN_SESSION_KEY = 'atarstore_admin_unlocked';
+
+    function showUnlockedDashboard() {
+      document.getElementById('admin-lock-screen').classList.add('hidden');
+      document.getElementById('admin-lock-screen').classList.remove('flex');
+      document.getElementById('admin-unlocked-screen').classList.remove('hidden');
+      document.getElementById('admin-unlocked-screen').classList.add('flex');
+      document.getElementById('admin-fab').classList.remove('hidden');
+    }
+
     function lockAdmin() {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
       document.getElementById('admin-unlocked-screen').classList.add('hidden');
+      document.getElementById('admin-unlocked-screen').classList.remove('flex');
       document.getElementById('admin-fab').classList.add('hidden');
       document.getElementById('admin-lock-screen').classList.remove('hidden');
       document.getElementById('admin-lock-screen').classList.add('flex');
@@ -391,11 +403,11 @@
       const err = document.getElementById('lock-error');
       if (val === 'atarapp') {
         err.classList.add('hidden');
-        document.getElementById('admin-lock-screen').classList.add('hidden');
-        document.getElementById('admin-lock-screen').classList.remove('flex');
-        document.getElementById('admin-unlocked-screen').classList.remove('hidden');
-        document.getElementById('admin-fab').classList.remove('hidden');
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        showUnlockedDashboard();
         AtarStore.showToast('Admin Mode unlocked', 'success');
+        const editId = new URLSearchParams(window.location.search).get('edit');
+        if (editId) openAppModal(editId);
       } else {
         err.classList.remove('hidden');
       }
@@ -639,8 +651,11 @@
     renderAdminList();
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get('edit')) {
-      openAppModal(params.get('edit'));
+    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+      showUnlockedDashboard();
+      if (params.get('edit')) {
+        openAppModal(params.get('edit'));
+      }
     }
   </script>
 </body>
