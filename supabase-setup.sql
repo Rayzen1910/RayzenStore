@@ -21,6 +21,9 @@ create table if not exists public.apps (
 
 alter table public.apps enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.apps to anon, authenticated;
+
 drop policy if exists "Allow public read/write on apps" on public.apps;
 create policy "Allow public read/write on apps"
 on public.apps for all
@@ -52,3 +55,5 @@ drop policy if exists "Allow public delete on rayzenstore bucket" on storage.obj
 create policy "Allow public delete on rayzenstore bucket"
 on storage.objects for delete
 using (bucket_id = 'rayzenstore');
+
+notify pgrst, 'reload schema';
