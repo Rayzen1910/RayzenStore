@@ -2,6 +2,26 @@ import { supabase, STORAGE_BUCKET, isSupabaseConfigured } from '../supabase';
 import { DEFAULT_APPS } from '../data/defaultApp';
 
 const LOCAL_STORAGE_KEY = 'rayzenstore_apps_v1';
+const CACHE_STORAGE_KEY = 'rayzenstore_apps_cache_v1';
+
+export function readCachedApps() {
+  try {
+    const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedApps(apps) {
+  try {
+    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(apps));
+  } catch {
+    // Ignore storage quota errors for cache
+  }
+}
 
 function readLocalApps() {
   try {
@@ -90,7 +110,37 @@ export async function fetchApps() {
     .select('*')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return (data || []).map(fromRow);
+  const list = (data || []).map(fromRow);
+  writeCachedApps(list);
+  return list;
+}
+
+export async function fetchAppsWithCache() {
+  try {
+    const apps = await fetchApps();
+    return { apps, fromCache: false, error: null };
+  } catch (error) {
+    const cached = isSupabaseConfigured ? readCachedApps() : [];
+    if (cached.length > 0) {
+      return { apps: cached, fromCache: true, error };
+    }
+    return { apps: [], fromCache: false, error };
+  }
+}
+
+export function formatSupabaseError(err, fallback = 'Unknown error') {
+  const msg = String(err?.message || '').trim();
+  if (
+    err?.name === 'AbortError' ||
+    err?.name === 'TimeoutError' ||
+    /abort|timed?\s*out/i.test(msg)
+  ) {
+    return 'Connection timed out — database may be sleeping or offline.';
+  }
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+    return 'Network error — unable to reach the database.';
+  }
+  return msg || fallback;
 }
 
 export function fileToDataUrl(file) {

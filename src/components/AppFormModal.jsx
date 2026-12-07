@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Image as ImageIcon, Upload, Plus, Sparkles } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
-import { uploadFile } from '../services/appService';
+import { uploadFile, formatSupabaseError } from '../services/appService';
 import LogoCropModal from './LogoCropModal';
 
 export default function AppFormModal({ initialApp, onClose, onSave, showToast }) {
@@ -86,7 +86,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
       showToast('Logo ready', 'success');
     } catch (uploadErr) {
       console.error('Logo upload failed:', uploadErr);
-      showToast(`Failed to upload logo: ${uploadErr?.message || 'Unknown error'}`, 'error');
+      showToast(`Failed to upload logo: ${formatSupabaseError(uploadErr)}`, 'error');
     } finally {
       setUploadingCount((c) => Math.max(0, c - 1));
     }
@@ -106,7 +106,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
     } catch (err) {
       console.error('Banner upload failed:', err);
       setBannerLabel('Upload failed');
-      showToast(`Failed to upload banner: ${err?.message || 'Unknown error'}`, 'error');
+      showToast(`Failed to upload banner: ${formatSupabaseError(err)}`, 'error');
     } finally {
       setUploadingCount((c) => Math.max(0, c - 1));
     }
@@ -134,7 +134,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
       console.error('APK upload failed:', err);
       setApkProgress(null);
       setApkLabel('Upload failed — click to retry');
-      showToast(`Failed to upload APK: ${err?.message || 'Unknown error'}`, 'error');
+      showToast(`Failed to upload APK: ${formatSupabaseError(err)}`, 'error');
     } finally {
       setUploadingCount((c) => Math.max(0, c - 1));
     }
@@ -172,7 +172,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
         } catch (err) {
           console.error(`Screenshot upload failed (${file.name}):`, err);
           showToast(
-            `Failed to upload ${file.name}: ${err?.message || 'Unknown error'}`,
+            `Failed to upload ${file.name}: ${formatSupabaseError(err)}`,
             'error'
           );
         }
@@ -238,7 +238,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
       onClose();
     } catch (err) {
       console.error('Save release failed:', err);
-      showToast(`Failed to save: ${err?.message || 'Unknown error'}`, 'error');
+      showToast(`Failed to save: ${formatSupabaseError(err)}`, 'error');
     } finally {
       setSaving(false);
     }

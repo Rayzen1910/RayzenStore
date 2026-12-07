@@ -10,8 +10,11 @@ import {
   AlertCircle,
   Info,
 } from 'lucide-react';
+import { isSupabaseConfigured } from './supabase';
 import {
-  fetchApps,
+  readCachedApps,
+  fetchAppsWithCache,
+  formatSupabaseError,
   saveAppRecord,
   deleteAppRecord,
   resetDemoApps,
@@ -33,8 +36,12 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
-  const [apps, setApps] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [apps, setApps] = useState(() =>
+    isSupabaseConfigured ? readCachedApps() : []
+  );
+  const [loading, setLoading] = useState(() =>
+    isSupabaseConfigured ? readCachedApps().length === 0 : true
+  );
   const [activeTab, setActiveTab] = useState('games');
   const [filter, setFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -110,12 +117,34 @@ export default function App() {
   }, [toast]);
 
   const loadApps = useCallback(async () => {
-    setLoading(true);
+    if (appsRef.current.length === 0) {
+      setLoading(true);
+    }
     try {
-      const list = await fetchApps();
-      setApps(list);
+      const result = await fetchAppsWithCache();
+      if (result.apps.length > 0 || !result.error) {
+        setApps(result.apps);
+        setSelectedApp((prev) =>
+          prev ? result.apps.find((a) => a.id === prev.id) || prev : null
+        );
+      }
+      if (result.error) {
+        if (result.fromCache || appsRef.current.length > 0) {
+          console.warn('Using cached apps because database is unavailable:', result.error);
+        } else {
+          showToast(
+            `Failed to load apps: ${formatSupabaseError(result.error, 'Check Supabase config')}`,
+            'error'
+          );
+        }
+      }
     } catch (err) {
-      showToast(`Failed to load apps: ${err?.message || 'Check Supabase config'}`, 'error');
+      if (appsRef.current.length === 0) {
+        showToast(
+          `Failed to load apps: ${formatSupabaseError(err, 'Check Supabase config')}`,
+          'error'
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -262,7 +291,7 @@ export default function App() {
       }
       showToast(`${target.name} deleted`, 'info');
     } catch (err) {
-      showToast(`Failed to delete app: ${err?.message || 'Unknown error'}`, 'error');
+      showToast(`Failed to delete app: ${formatSupabaseError(err)}`, 'error');
     }
   };
 
