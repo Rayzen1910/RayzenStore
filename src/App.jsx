@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Gamepad2,
   Wrench,
@@ -45,7 +45,59 @@ export default function App() {
   const [formModalState, setFormModalState] = useState({ open: false, app: null });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [previewApp, setPreviewApp] = useState(null);
+  const [lightboxSrc, setLightboxSrc] = useState(null);
   const [toast, setToast] = useState(null);
+  const appsRef = useRef(apps);
+
+  useEffect(() => {
+    appsRef.current = apps;
+  }, [apps]);
+
+  const pushNavState = useCallback((next) => {
+    window.history.pushState(
+      {
+        rayzen: true,
+        tab: next.tab || 'games',
+        appId: next.appId || null,
+        overlay: next.overlay || null,
+      },
+      ''
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!window.history.state?.rayzen) {
+      window.history.replaceState(
+        { rayzen: true, tab: 'games', appId: null, overlay: null },
+        ''
+      );
+    }
+
+    const handlePopState = (event) => {
+      const st = event.state;
+      if (!st || !st.rayzen) {
+        setLightboxSrc(null);
+        setPreviewApp(null);
+        setFormModalState({ open: false, app: null });
+        setDeleteTarget(null);
+        setSelectedApp(null);
+        setActiveTab('games');
+        return;
+      }
+
+      setActiveTab(st.tab || 'games');
+      setSelectedApp(
+        st.appId ? appsRef.current.find((a) => a.id === st.appId) || null : null
+      );
+      if (st.overlay !== 'lightbox') setLightboxSrc(null);
+      if (st.overlay !== 'preview') setPreviewApp(null);
+      if (st.overlay !== 'form') setFormModalState({ open: false, app: null });
+      if (st.overlay !== 'delete') setDeleteTarget(null);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const showToast = useCallback((message, variant = 'info') => {
     setToast({ message, variant, id: Date.now() });
@@ -85,9 +137,89 @@ export default function App() {
     showToast('Admin Mode locked', 'info');
   };
 
+  const openPreview = useCallback(
+    (app) => {
+      pushNavState({
+        tab: activeTab,
+        appId: selectedApp?.id || null,
+        overlay: 'preview',
+      });
+      setPreviewApp(app);
+    },
+    [activeTab, selectedApp?.id, pushNavState]
+  );
+
+  const closePreview = useCallback(() => {
+    if (window.history.state?.rayzen && window.history.state?.overlay === 'preview') {
+      window.history.back();
+    } else {
+      setPreviewApp(null);
+    }
+  }, []);
+
+  const openFormModal = useCallback(
+    (app = null) => {
+      pushNavState({
+        tab: activeTab,
+        appId: selectedApp?.id || null,
+        overlay: 'form',
+      });
+      setFormModalState({ open: true, app });
+    },
+    [activeTab, selectedApp?.id, pushNavState]
+  );
+
+  const closeFormModal = useCallback(() => {
+    if (window.history.state?.rayzen && window.history.state?.overlay === 'form') {
+      window.history.back();
+    } else {
+      setFormModalState({ open: false, app: null });
+    }
+  }, []);
+
+  const openDeleteModal = useCallback(
+    (app) => {
+      pushNavState({
+        tab: activeTab,
+        appId: selectedApp?.id || null,
+        overlay: 'delete',
+      });
+      setDeleteTarget(app);
+    },
+    [activeTab, selectedApp?.id, pushNavState]
+  );
+
+  const closeDeleteModal = useCallback(() => {
+    if (window.history.state?.rayzen && window.history.state?.overlay === 'delete') {
+      window.history.back();
+    } else {
+      setDeleteTarget(null);
+    }
+  }, []);
+
+  const openLightbox = useCallback(
+    (src) => {
+      pushNavState({
+        tab: activeTab,
+        appId: selectedApp?.id || null,
+        overlay: 'lightbox',
+      });
+      setLightboxSrc(src);
+    },
+    [activeTab, selectedApp?.id, pushNavState]
+  );
+
+  const closeLightbox = useCallback(() => {
+    if (window.history.state?.rayzen && window.history.state?.overlay === 'lightbox') {
+      window.history.back();
+    } else {
+      setLightboxSrc(null);
+    }
+  }, []);
+
   const handleOpenWeb = (app) => {
     if (app.isBuiltInDemo || !app.vercelUrl) {
-      setPreviewApp(app);
+      openPreview(app);
       return;
     }
     window.open(app.vercelUrl, '_blank', 'noopener,noreferrer');
@@ -117,7 +249,7 @@ export default function App() {
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const target = deleteTarget;
-    setDeleteTarget(null);
+    closeDeleteModal();
     try {
       const next = await deleteAppRecord(target);
       setApps(next);
@@ -136,9 +268,26 @@ export default function App() {
     showToast('Preview app restored', 'success');
   };
 
+  const handleSelectApp = (app) => {
+    pushNavState({ tab: activeTab, appId: app.id, overlay: null });
+    setSelectedApp(app);
+    window.scrollTo(0, 0);
+  };
+
+  const handleBackFromDetail = () => {
+    if (window.history.state?.rayzen && window.history.state?.appId) {
+      window.history.back();
+    } else {
+      setSelectedApp(null);
+    }
+  };
+
   const handleTabChange = (tabId) => {
+    if (!selectedApp && activeTab === tabId) return;
+    pushNavState({ tab: tabId, appId: null, overlay: null });
     setSelectedApp(null);
     setActiveTab(tabId);
+    window.scrollTo(0, 0);
   };
 
   const showFab =
@@ -227,10 +376,13 @@ export default function App() {
         ) : selectedApp ? (
           <AppDetailView
             app={selectedApp}
-            onBack={() => setSelectedApp(null)}
+            onBack={handleBackFromDetail}
             onOpenWeb={handleOpenWeb}
             onInstallApk={(app) => triggerApkDownload(app, showToast)}
             onShare={handleShare}
+            lightboxSrc={lightboxSrc}
+            onOpenLightbox={openLightbox}
+            onCloseLightbox={closeLightbox}
           />
         ) : activeTab === 'admin' ? (
           <AdminView
@@ -238,10 +390,10 @@ export default function App() {
             isUnlocked={isAdminUnlocked}
             onUnlock={handleUnlock}
             onLock={handleLock}
-            onNewApp={() => setFormModalState({ open: true, app: null })}
-            onEditApp={(app) => setFormModalState({ open: true, app })}
-            onDeleteApp={(app) => setDeleteTarget(app)}
-            onSelectApp={(app) => setSelectedApp(app)}
+            onNewApp={() => openFormModal(null)}
+            onEditApp={(app) => openFormModal(app)}
+            onDeleteApp={(app) => openDeleteModal(app)}
+            onSelectApp={handleSelectApp}
             onResetDemo={handleResetDemo}
           />
         ) : (
@@ -253,11 +405,11 @@ export default function App() {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             isAdminUnlocked={isAdminUnlocked}
-            onSelectApp={(app) => setSelectedApp(app)}
+            onSelectApp={handleSelectApp}
             onOpenWeb={handleOpenWeb}
             onInstallApk={(app) => triggerApkDownload(app, showToast)}
-            onEditApp={(app) => setFormModalState({ open: true, app })}
-            onDeleteApp={(app) => setDeleteTarget(app)}
+            onEditApp={(app) => openFormModal(app)}
+            onDeleteApp={(app) => openDeleteModal(app)}
             onResetDemo={handleResetDemo}
           />
         )}
@@ -267,7 +419,7 @@ export default function App() {
       {showFab && (
         <button
           type="button"
-          onClick={() => setFormModalState({ open: true, app: null })}
+          onClick={() => openFormModal(null)}
           aria-label="Add new app"
           className="fixed bottom-20 md:bottom-6 right-6 z-30 w-14 h-14 rounded-md bg-primary text-on-primary shadow-lg flex items-center justify-center hover:opacity-90 transition-opacity"
         >
@@ -308,7 +460,7 @@ export default function App() {
       {formModalState.open && (
         <AppFormModal
           initialApp={formModalState.app}
-          onClose={() => setFormModalState({ open: false, app: null })}
+          onClose={closeFormModal}
           onSave={handleSaveApp}
           showToast={showToast}
         />
@@ -318,7 +470,7 @@ export default function App() {
       {deleteTarget && (
         <div
           className="fixed inset-0 z-50 bg-surface/80 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={(e) => e.target === e.currentTarget && setDeleteTarget(null)}
+          onClick={(e) => e.target === e.currentTarget && closeDeleteModal()}
         >
           <div className="w-full max-w-sm rounded-xl bg-surface-container border border-outline-variant p-6 flex flex-col gap-4 shadow-2xl">
             <div className="flex items-center gap-2 text-error">
@@ -333,7 +485,7 @@ export default function App() {
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
+                onClick={closeDeleteModal}
                 className="px-4 py-2 rounded-full text-on-surface-variant hover:bg-surface-container-high font-label text-[14px] font-semibold"
               >
                 Cancel
@@ -352,7 +504,7 @@ export default function App() {
 
       {/* Interactive Orbit Dash Web App Preview */}
       {previewApp && (
-        <OrbitDashModal app={previewApp} onClose={() => setPreviewApp(null)} />
+        <OrbitDashModal app={previewApp} onClose={closePreview} />
       )}
 
       {/* Global Toast */}

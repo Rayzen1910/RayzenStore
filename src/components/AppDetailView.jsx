@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Share2,
@@ -8,6 +8,8 @@ import {
   Smartphone,
   Github,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   X,
 } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
@@ -18,10 +20,35 @@ export default function AppDetailView({
   onOpenWeb,
   onInstallApk,
   onShare,
+  lightboxSrc: controlledLightboxSrc,
+  onOpenLightbox,
+  onCloseLightbox,
 }) {
-  const [lightboxSrc, setLightboxSrc] = useState(null);
+  const [localLightboxSrc, setLocalLightboxSrc] = useState(null);
+  const [isAboutExpanded, setIsAboutExpanded] = useState(false);
+
+  useEffect(() => {
+    setIsAboutExpanded(false);
+  }, [app?.id]);
 
   if (!app) return null;
+
+  const lightboxSrc =
+    controlledLightboxSrc !== undefined ? controlledLightboxSrc : localLightboxSrc;
+  const handleOpenLightbox = (src) => {
+    if (onOpenLightbox) {
+      onOpenLightbox(src);
+    } else {
+      setLocalLightboxSrc(src);
+    }
+  };
+  const handleCloseLightbox = () => {
+    if (onCloseLightbox) {
+      onCloseLightbox();
+    } else {
+      setLocalLightboxSrc(null);
+    }
+  };
 
   const hasWeb = app.media?.includes('web');
   const hasApk = app.media?.includes('apk');
@@ -29,6 +56,17 @@ export default function AppDetailView({
     hasWeb && hasApk ? 'Web & APK' : hasApk ? 'APK' : 'Web';
   const sizeLabel = hasApk ? app.apkSize || '10.0 MB' : 'Web App';
   const screenshots = Array.isArray(app.screenshots) ? app.screenshots : [];
+
+  const descriptionText = (app.description || '').trim();
+  const paragraphs = descriptionText
+    ? descriptionText.split(/\r?\n\s*\r?\n/).filter((p) => p.trim().length > 0)
+    : [];
+  const firstParagraph = paragraphs[0] || '';
+  const hasMultipleParagraphs = paragraphs.length > 1;
+  const needsExpandToggle =
+    hasMultipleParagraphs ||
+    descriptionText.length > 180 ||
+    descriptionText.split(/\r?\n/).length > 3;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -189,7 +227,7 @@ export default function AppDetailView({
                 <button
                   key={`${shot.url}-${i}`}
                   type="button"
-                  onClick={() => setLightboxSrc(shot.url)}
+                  onClick={() => handleOpenLightbox(shot.url)}
                   className={`shrink-0 h-72 ${
                     shot.ratio === '16:9' ? 'aspect-[16/9]' : 'aspect-[9/16]'
                   } rounded-md overflow-hidden border border-outline-variant bg-surface-container hover:border-primary transition-colors`}
@@ -210,9 +248,40 @@ export default function AppDetailView({
           <h2 className="font-headline text-[18px] font-semibold text-on-surface">
             About this app
           </h2>
-          <p className="text-[14px] leading-relaxed text-on-surface-variant whitespace-pre-line">
-            {app.description || 'No description provided.'}
-          </p>
+          {!descriptionText ? (
+            <p className="text-[14px] leading-relaxed text-on-surface-variant">
+              No description provided.
+            </p>
+          ) : (
+            <>
+              <p
+                className={`text-[14px] leading-relaxed text-on-surface-variant whitespace-pre-line ${
+                  !isAboutExpanded && needsExpandToggle ? 'line-clamp-4' : ''
+                }`}
+              >
+                {isAboutExpanded || !hasMultipleParagraphs
+                  ? descriptionText
+                  : firstParagraph}
+              </p>
+              {needsExpandToggle && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setIsAboutExpanded((prev) => !prev)}
+                    aria-expanded={isAboutExpanded}
+                    className="inline-flex items-center gap-1 font-label text-[13px] font-semibold text-primary hover:underline py-1"
+                  >
+                    <span>{isAboutExpanded ? 'Show less' : 'Read more'}</span>
+                    {isAboutExpanded ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </section>
       </div>
 
@@ -220,11 +289,11 @@ export default function AppDetailView({
       {lightboxSrc && (
         <div
           className="fixed inset-0 z-50 bg-surface/95 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxSrc(null)}
+          onClick={handleCloseLightbox}
         >
           <button
             type="button"
-            onClick={() => setLightboxSrc(null)}
+            onClick={handleCloseLightbox}
             aria-label="Close screenshot"
             className="fixed top-4 right-4 w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container-high"
           >
