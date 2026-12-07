@@ -21,6 +21,7 @@ create table if not exists public.apps (
 
 alter table public.apps enable row level security;
 
+drop policy if exists "Allow public read/write on apps" on public.apps;
 create policy "Allow public read/write on apps"
 on public.apps for all
 using (true)
@@ -29,16 +30,25 @@ with check (true);
 -- Create public Storage bucket for logos, banners, screenshots, and APKs
 insert into storage.buckets (id, name, public)
 values ('rayzenstore', 'rayzenstore', true)
-on conflict (id) do nothing;
+on conflict (id) do update set public = true;
 
+drop policy if exists "Allow public read on rayzenstore bucket" on storage.objects;
 create policy "Allow public read on rayzenstore bucket"
 on storage.objects for select
 using (bucket_id = 'rayzenstore');
 
+drop policy if exists "Allow public insert on rayzenstore bucket" on storage.objects;
 create policy "Allow public insert on rayzenstore bucket"
 on storage.objects for insert
 with check (bucket_id = 'rayzenstore');
 
+drop policy if exists "Allow public update on rayzenstore bucket" on storage.objects;
+create policy "Allow public update on rayzenstore bucket"
+on storage.objects for update
+using (bucket_id = 'rayzenstore')
+with check (bucket_id = 'rayzenstore');
+
+drop policy if exists "Allow public delete on rayzenstore bucket" on storage.objects;
 create policy "Allow public delete on rayzenstore bucket"
 on storage.objects for delete
 using (bucket_id = 'rayzenstore');

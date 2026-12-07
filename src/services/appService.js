@@ -21,8 +21,12 @@ function readLocalApps() {
 function writeLocalApps(apps) {
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(apps));
-  } catch {
-    // Ignore storage quota errors
+  } catch (err) {
+    throw new Error(
+      err?.name === 'QuotaExceededError'
+        ? 'Local storage quota exceeded (files too large without Supabase configured).'
+        : 'Failed to save to local storage.'
+    );
   }
 }
 
@@ -100,12 +104,21 @@ export async function uploadFile(file, folder, onProgress) {
   }
 
   if (onProgress) onProgress(30);
-  const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
   const filePath = `${folder}/${safeName}`;
+  const contentType =
+    file.type ||
+    (file.name.toLowerCase().endsWith('.apk')
+      ? 'application/vnd.android.package-archive'
+      : 'application/octet-stream');
 
   const { error } = await supabase.storage
     .from(STORAGE_BUCKET)
-    .upload(filePath, file, { upsert: true });
+    .upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType,
+    });
 
   if (error) throw error;
   if (onProgress) onProgress(100);
@@ -157,10 +170,11 @@ export async function saveAppRecord(appPayload, existingId = null) {
   }
 
   if (cleanPayload.isFeatured) {
-    await supabase
+    const { error: featuredError } = await supabase
       .from('apps')
       .update({ is_featured: false })
       .eq('category', cleanPayload.category);
+    if (featuredError) throw featuredError;
   }
 
   const row = toRow(cleanPayload);

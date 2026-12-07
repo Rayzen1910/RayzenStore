@@ -31,54 +31,78 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
   const [isFeatured, setIsFeatured] = useState(Boolean(initialApp?.isFeatured));
   const [description, setDescription] = useState(initialApp?.description || '');
   const [saving, setSaving] = useState(false);
+  const [uploadingCount, setUploadingCount] = useState(0);
 
   const logoInputRef = useRef(null);
   const apkInputRef = useRef(null);
   const bannerInputRef = useRef(null);
   const screenshotInputRef = useRef(null);
 
+  const normalizeOptionalUrl = (value) => {
+    const trimmed = (value || '').trim();
+    if (!trimmed) return '';
+    if (/^(https?:\/\/|blob:|data:)/i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  };
+
   const handleLogoChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    setUploadingCount((c) => c + 1);
     try {
       const url = await uploadFile(file, 'logos');
       setIconUrl(url);
       showToast('Logo ready', 'success');
-    } catch {
-      showToast('Failed to upload logo', 'error');
+    } catch (err) {
+      console.error('Logo upload failed:', err);
+      showToast(`Failed to upload logo: ${err?.message || 'Unknown error'}`, 'error');
+    } finally {
+      setUploadingCount((c) => Math.max(0, c - 1));
     }
   };
 
   const handleBannerChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+    setUploadingCount((c) => c + 1);
     try {
       setBannerLabel('Uploading...');
       const url = await uploadFile(file, 'banners');
       setBannerUrl(url);
       setBannerLabel(file.name);
       showToast('Banner uploaded', 'success');
-    } catch {
+    } catch (err) {
+      console.error('Banner upload failed:', err);
       setBannerLabel('Upload failed');
-      showToast('Failed to upload banner', 'error');
+      showToast(`Failed to upload banner: ${err?.message || 'Unknown error'}`, 'error');
+    } finally {
+      setUploadingCount((c) => Math.max(0, c - 1));
     }
   };
 
   const handleApkChange = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     const sizeMb = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
     setApkSize(sizeMb);
     setApkLabel(file.name);
     setApkProgress(0);
+    setUploadingCount((c) => c + 1);
     try {
       const url = await uploadFile(file, 'apks', (pct) => setApkProgress(pct));
       setApkUrl(url);
       setApkProgress(100);
       showToast(`${file.name} (${sizeMb}) ready`, 'success');
-    } catch {
+    } catch (err) {
+      console.error('APK upload failed:', err);
       setApkProgress(null);
-      showToast('Failed to upload APK', 'error');
+      setApkLabel('Upload failed — click to retry');
+      showToast(`Failed to upload APK: ${err?.message || 'Unknown error'}`, 'error');
+    } finally {
+      setUploadingCount((c) => Math.max(0, c - 1));
     }
   };
 
@@ -100,22 +124,36 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
 
   const handleScreenshotsChange = async (e) => {
     const files = Array.from(e.target.files || []);
+    e.target.value = '';
     if (files.length === 0) return;
-    for (const file of files) {
-      try {
-        const [ratio, url] = await Promise.all([
-          detectRatio(file),
-          uploadFile(file, 'screenshots'),
-        ]);
-        setScreenshots((prev) => [...prev, { url, ratio, name: file.name }]);
-      } catch {
-        showToast(`Failed to upload ${file.name}`, 'error');
+    setUploadingCount((c) => c + 1);
+    try {
+      for (const file of files) {
+        try {
+          const [ratio, url] = await Promise.all([
+            detectRatio(file),
+            uploadFile(file, 'screenshots'),
+          ]);
+          setScreenshots((prev) => [...prev, { url, ratio, name: file.name }]);
+        } catch (err) {
+          console.error(`Screenshot upload failed (${file.name}):`, err);
+          showToast(
+            `Failed to upload ${file.name}: ${err?.message || 'Unknown error'}`,
+            'error'
+          );
+        }
       }
+    } finally {
+      setUploadingCount((c) => Math.max(0, c - 1));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (uploadingCount > 0) {
+      showToast('Please wait for file uploads to finish', 'info');
+      return;
+    }
     if (!name.trim()) {
       showToast('App Name is required', 'error');
       return;
@@ -135,9 +173,9 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
           name: name.trim(),
           category,
           media,
-          vercelUrl: hasWeb ? vercelUrl.trim() : '',
-          githubUrl: githubUrl.trim(),
-          apkUrl: hasApk ? apkUrl : '',
+          vercelUrl: hasWeb ? normalizeOptionalUrl(vercelUrl) : '',
+          githubUrl: normalizeOptionalUrl(githubUrl),
+          apkUrl: hasApk ? normalizeOptionalUrl(apkUrl) : '',
           apkSize: hasApk ? apkSize : 'Web App',
           version: version.trim() || '1.0.0',
           iconUrl,
@@ -156,6 +194,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
       );
       onClose();
     } catch (err) {
+      console.error('Save release failed:', err);
       showToast(`Failed to save: ${err?.message || 'Unknown error'}`, 'error');
     } finally {
       setSaving(false);
@@ -309,7 +348,8 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
                     Vercel URL
                   </span>
                   <input
-                    type="url"
+                    type="text"
+                    inputMode="url"
                     value={vercelUrl}
                     onChange={(e) => setVercelUrl(e.target.value)}
                     placeholder="https://your-app.vercel.app"
@@ -322,7 +362,8 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
                   GitHub Repository URL (Optional)
                 </span>
                 <input
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={githubUrl}
                   onChange={(e) => setGithubUrl(e.target.value)}
                   placeholder="https://github.com/..."
@@ -334,38 +375,48 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
             {/* Direct APK & Banner Upload */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {hasApk && (
-                <button
-                  type="button"
-                  onClick={() => apkInputRef.current?.click()}
-                  className="text-left rounded-md border border-dashed border-outline-variant bg-surface p-3.5 flex flex-col gap-1.5 hover:border-primary transition-colors"
-                >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-[12px] font-medium text-on-surface inline-flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5 text-primary" />
-                      Direct .apk Upload
-                    </span>
-                    <span className="text-[12px] font-medium text-primary tabular-nums">
-                      {apkSize}
-                    </span>
-                  </div>
-                  <p className="text-[13px] text-on-surface-variant truncate w-full">
-                    {apkLabel}
-                  </p>
-                  {apkProgress !== null && (
-                    <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
-                      <div
-                        className="h-full bg-primary transition-all"
-                        style={{ width: `${apkProgress}%` }}
-                      />
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => apkInputRef.current?.click()}
+                    className="text-left rounded-md border border-dashed border-outline-variant bg-surface p-3.5 flex flex-col gap-1.5 hover:border-primary transition-colors"
+                  >
+                    <div className="flex items-center justify-between w-full">
+                      <span className="text-[12px] font-medium text-on-surface inline-flex items-center gap-1.5">
+                        <Upload className="w-3.5 h-3.5 text-primary" />
+                        Direct .apk Upload
+                      </span>
+                      <span className="text-[12px] font-medium text-primary tabular-nums">
+                        {apkSize}
+                      </span>
                     </div>
-                  )}
-                </button>
+                    <p className="text-[13px] text-on-surface-variant truncate w-full">
+                      {apkLabel}
+                    </p>
+                    {apkProgress !== null && (
+                      <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                        <div
+                          className="h-full bg-primary transition-all"
+                          style={{ width: `${apkProgress}%` }}
+                        />
+                      </div>
+                    )}
+                  </button>
+                  <input
+                    type="text"
+                    inputMode="url"
+                    value={apkUrl}
+                    onChange={(e) => setApkUrl(e.target.value)}
+                    placeholder="Or paste external .apk URL (optional)"
+                    className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[13px] text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  />
+                </div>
               )}
 
               <button
                 type="button"
                 onClick={() => bannerInputRef.current?.click()}
-                className={`text-left rounded-md border border-dashed border-outline-variant bg-surface p-3.5 flex flex-col gap-1.5 hover:border-primary transition-colors ${
+                className={`text-left rounded-md border border-dashed border-outline-variant bg-surface p-3.5 flex flex-col gap-1.5 hover:border-primary transition-colors self-start ${
                   !hasApk ? 'sm:col-span-2' : ''
                 }`}
               >
@@ -456,10 +507,14 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
               </button>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploadingCount > 0}
                 className="px-6 py-2.5 min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90 disabled:opacity-50 font-label text-[14px] font-semibold"
               >
-                {saving ? 'Saving...' : 'Save Release'}
+                {uploadingCount > 0
+                  ? 'Uploading...'
+                  : saving
+                  ? 'Saving...'
+                  : 'Save Release'}
               </button>
             </footer>
           </form>
