@@ -16,8 +16,13 @@ create table if not exists public.apps (
   screenshots jsonb not null default '[]'::jsonb,
   is_featured boolean not null default false,
   description text default '',
+  update_notes text default '',
+  updated_at text default '',
   created_at bigint not null default (extract(epoch from now()) * 1000)::bigint
 );
+
+alter table public.apps add column if not exists update_notes text default '';
+alter table public.apps add column if not exists updated_at text default '';
 
 alter table public.apps enable row level security;
 

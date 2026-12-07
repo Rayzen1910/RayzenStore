@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronUp,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
@@ -26,9 +27,11 @@ export default function AppDetailView({
 }) {
   const [localLightboxSrc, setLocalLightboxSrc] = useState(null);
   const [isAboutExpanded, setIsAboutExpanded] = useState(false);
+  const [isWhatsNewExpanded, setIsWhatsNewExpanded] = useState(false);
 
   useEffect(() => {
     setIsAboutExpanded(false);
+    setIsWhatsNewExpanded(false);
   }, [app?.id]);
 
   if (!app) return null;
@@ -67,6 +70,37 @@ export default function AppDetailView({
     hasMultipleParagraphs ||
     descriptionText.length > 180 ||
     descriptionText.split(/\r?\n/).length > 3;
+
+  const updateNotesText = (app.updateNotes || '').trim();
+  const rawUpdatedAt = (app.updatedAt || '').trim();
+  const formattedUpdateDate = (() => {
+    if (!rawUpdatedAt) return '';
+    const match = rawUpdatedAt.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) {
+      const parsed = new Date(
+        Number(match[1]),
+        Number(match[2]) - 1,
+        Number(match[3])
+      );
+      if (!Number.isNaN(parsed.getTime())) {
+        return new Intl.DateTimeFormat('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        }).format(parsed);
+      }
+    }
+    return rawUpdatedAt;
+  })();
+  const hasWhatsNew = Boolean(updateNotesText || formattedUpdateDate);
+  const whatsNewParagraphs = updateNotesText
+    ? updateNotesText.split(/\r?\n\s*\r?\n/).filter((p) => p.trim().length > 0)
+    : [];
+  const whatsNewHasMultiple = whatsNewParagraphs.length > 1;
+  const whatsNewNeedsToggle =
+    whatsNewHasMultiple ||
+    updateNotesText.length > 180 ||
+    updateNotesText.split(/\r?\n/).length > 3;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -242,6 +276,60 @@ export default function AppDetailView({
             </div>
           )}
         </section>
+
+        {/* What's New */}
+        {hasWhatsNew && (
+          <section className="rounded-lg bg-surface-container border border-outline-variant p-6 flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary shrink-0" />
+                <h2 className="font-headline text-[18px] font-semibold text-on-surface">
+                  What&apos;s new?
+                </h2>
+              </div>
+              <span className="font-label text-[12px] text-on-surface-variant tabular-nums">
+                {formattedUpdateDate
+                  ? `Updated ${formattedUpdateDate} • v${app.version}`
+                  : `v${app.version}`}
+              </span>
+            </div>
+
+            {updateNotesText ? (
+              <>
+                <p
+                  className={`text-[14px] leading-relaxed text-on-surface-variant whitespace-pre-line ${
+                    !isWhatsNewExpanded && whatsNewNeedsToggle ? 'line-clamp-4' : ''
+                  }`}
+                >
+                  {isWhatsNewExpanded || !whatsNewHasMultiple
+                    ? updateNotesText
+                    : whatsNewParagraphs[0]}
+                </p>
+                {whatsNewNeedsToggle && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setIsWhatsNewExpanded((prev) => !prev)}
+                      aria-expanded={isWhatsNewExpanded}
+                      className="inline-flex items-center gap-1 font-label text-[13px] font-semibold text-primary hover:underline py-1"
+                    >
+                      <span>{isWhatsNewExpanded ? 'Show less' : 'Read more'}</span>
+                      {isWhatsNewExpanded ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="text-[14px] leading-relaxed text-on-surface-variant">
+                Updated to v{app.version}.
+              </p>
+            )}
+          </section>
+        )}
 
         {/* About This App */}
         <section className="rounded-lg bg-surface-container border border-outline-variant p-6 flex flex-col gap-3">

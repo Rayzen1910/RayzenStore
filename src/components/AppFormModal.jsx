@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { X, Image as ImageIcon, Upload, Plus } from 'lucide-react';
+import { X, Image as ImageIcon, Upload, Plus, Sparkles } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
 import { uploadFile } from '../services/appService';
 
@@ -30,6 +30,8 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
   const [screenshots, setScreenshots] = useState(initialApp?.screenshots || []);
   const [isFeatured, setIsFeatured] = useState(Boolean(initialApp?.isFeatured));
   const [description, setDescription] = useState(initialApp?.description || '');
+  const [updateNotes, setUpdateNotes] = useState(initialApp?.updateNotes || '');
+  const [updatedAt, setUpdatedAt] = useState(initialApp?.updatedAt || '');
   const [saving, setSaving] = useState(false);
   const [uploadingCount, setUploadingCount] = useState(0);
 
@@ -191,6 +193,15 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
           })),
           isFeatured,
           description: description.trim(),
+          updateNotes: isEdit ? updateNotes.trim() : '',
+          updatedAt: isEdit ? updatedAt.trim() : '',
+          includeUpdateFields: Boolean(
+            isEdit &&
+              (updateNotes.trim() ||
+                updatedAt.trim() ||
+                initialApp?.updateNotes ||
+                initialApp?.updatedAt)
+          ),
           createdAt: initialApp?.createdAt || Date.now(),
           isBuiltInDemo: initialApp?.isBuiltInDemo || false,
         },
@@ -500,6 +511,54 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
                 className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
               />
             </label>
+
+            {/* Update / What's New Section (Only when editing an existing app) */}
+            {isEdit && (
+              <div className="rounded-lg bg-surface border border-outline-variant p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    <span className="font-label text-[13px] font-semibold text-on-surface">
+                      Update (What&apos;s New?)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setUpdatedAt(new Date().toLocaleDateString('en-CA'))
+                    }
+                    className="text-[12px] font-medium text-primary hover:underline"
+                  >
+                    Set Today
+                  </button>
+                </div>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[12px] font-medium text-on-surface-variant">
+                    Updated Date
+                  </span>
+                  <input
+                    type="date"
+                    value={updatedAt}
+                    onChange={(e) => setUpdatedAt(e.target.value)}
+                    className="w-full rounded bg-surface-container border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none [color-scheme:dark]"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[12px] font-medium text-on-surface-variant">
+                    What&apos;s New in This Update
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={updateNotes}
+                    onChange={(e) => setUpdateNotes(e.target.value)}
+                    placeholder="Write what changed in this update (e.g. Fixed bugs, added new features)..."
+                    className="w-full rounded bg-surface-container border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  />
+                </label>
+              </div>
+            )}
 
             <footer className="flex items-center justify-end gap-2 pt-2">
               <button

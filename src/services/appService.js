@@ -47,6 +47,8 @@ function fromRow(row) {
     screenshots: Array.isArray(row.screenshots) ? row.screenshots : [],
     isFeatured: Boolean(row.is_featured),
     description: row.description || '',
+    updateNotes: row.update_notes || '',
+    updatedAt: row.updated_at || '',
     createdAt: Number(row.created_at) || Date.now(),
   };
 }
@@ -69,6 +71,12 @@ function toRow(payload) {
     screenshots: payload.screenshots || [],
     is_featured: Boolean(payload.isFeatured),
     description: payload.description || '',
+    ...(payload.includeUpdateFields
+      ? {
+          update_notes: payload.updateNotes || '',
+          updated_at: payload.updatedAt || '',
+        }
+      : {}),
     created_at: payload.createdAt || Date.now(),
   };
 }
@@ -145,6 +153,13 @@ export async function saveAppRecord(appPayload, existingId = null) {
     screenshots: appPayload.screenshots || [],
     isFeatured: Boolean(appPayload.isFeatured),
     description: appPayload.description || '',
+    updateNotes: (appPayload.updateNotes || '').trim(),
+    updatedAt: (appPayload.updatedAt || '').trim(),
+    includeUpdateFields: Boolean(
+      appPayload.includeUpdateFields ||
+        (appPayload.updateNotes || '').trim() ||
+        (appPayload.updatedAt || '').trim()
+    ),
     createdAt: appPayload.createdAt || Date.now(),
     isBuiltInDemo: Boolean(appPayload.isBuiltInDemo),
   };
@@ -185,7 +200,17 @@ export async function saveAppRecord(appPayload, existingId = null) {
       .eq('id', existingId)
       .select()
       .single();
-    if (error) throw error;
+    if (error) {
+      if (
+        (error.code === 'PGRST204' || error.code === '42703') &&
+        /update_notes|updated_at/i.test(error.message || '')
+      ) {
+        throw new Error(
+          'Kolom update_notes/updated_at belum ada di Supabase. Jalankan ulang ALTER TABLE di SQL Editor.'
+        );
+      }
+      throw error;
+    }
     return fromRow(data);
   }
 
