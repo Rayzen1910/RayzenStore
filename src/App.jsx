@@ -222,7 +222,10 @@ export default function App() {
       openPreview(app);
       return;
     }
-    window.open(app.vercelUrl, '_blank', 'noopener,noreferrer');
+    const targetUrl = /^https?:\/\//i.test(app.vercelUrl.trim())
+      ? app.vercelUrl.trim()
+      : `https://${app.vercelUrl.trim()}`;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleShare = (app) => {
@@ -249,6 +252,7 @@ export default function App() {
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const target = deleteTarget;
+    setDeleteTarget(null);
     closeDeleteModal();
     try {
       const next = await deleteAppRecord(target);

@@ -219,7 +219,17 @@ export async function saveAppRecord(appPayload, existingId = null) {
     .insert(row)
     .select()
     .single();
-  if (error) throw error;
+  if (error) {
+    if (
+      (error.code === 'PGRST204' || error.code === '42703') &&
+      /update_notes|updated_at/i.test(error.message || '')
+    ) {
+      throw new Error(
+        'Kolom update_notes/updated_at belum ada di Supabase. Jalankan ulang ALTER TABLE di SQL Editor.'
+      );
+    }
+    throw error;
+  }
   return fromRow(data);
 }
 
@@ -227,7 +237,8 @@ function extractStoragePath(url) {
   if (!url) return null;
   const marker = `/object/public/${STORAGE_BUCKET}/`;
   const idx = url.indexOf(marker);
-  return idx >= 0 ? decodeURIComponent(url.slice(idx + marker.length)) : null;
+  if (idx < 0) return null;
+  return decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
 }
 
 export async function deleteAppRecord(app) {

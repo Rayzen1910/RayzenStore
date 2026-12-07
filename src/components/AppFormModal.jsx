@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Image as ImageIcon, Upload, Plus, Sparkles } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
 import { uploadFile } from '../services/appService';
+import LogoCropModal from './LogoCropModal';
 
 export default function AppFormModal({ initialApp, onClose, onSave, showToast }) {
   const isEdit = Boolean(initialApp);
@@ -34,6 +35,7 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
   const [updatedAt, setUpdatedAt] = useState(initialApp?.updatedAt || '');
   const [saving, setSaving] = useState(false);
   const [uploadingCount, setUploadingCount] = useState(0);
+  const [logoEditor, setLogoEditor] = useState(null);
 
   const logoInputRef = useRef(null);
   const apkInputRef = useRef(null);
@@ -47,18 +49,44 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
     return `https://${trimmed}`;
   };
 
-  const handleLogoChange = async (e) => {
+  useEffect(() => {
+    return () => {
+      if (logoEditor?.objectUrl) {
+        URL.revokeObjectURL(logoEditor.objectUrl);
+      }
+    };
+  }, [logoEditor]);
+
+  const closeLogoEditor = () => {
+    if (logoEditor?.objectUrl) {
+      URL.revokeObjectURL(logoEditor.objectUrl);
+    }
+    setLogoEditor(null);
+  };
+
+  const handleLogoChange = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const objUrl = URL.createObjectURL(file);
+    setLogoEditor({ src: objUrl, fileName: file.name, objectUrl: objUrl });
+  };
+
+  const handleLogoCropApply = async (croppedFile, err) => {
+    closeLogoEditor();
+    if (err || !croppedFile) {
+      console.error('Logo crop failed:', err);
+      showToast(`Failed to process logo: ${err?.message || 'Unknown error'}`, 'error');
+      return;
+    }
     setUploadingCount((c) => c + 1);
     try {
-      const url = await uploadFile(file, 'logos');
+      const url = await uploadFile(croppedFile, 'logos');
       setIconUrl(url);
       showToast('Logo ready', 'success');
-    } catch (err) {
-      console.error('Logo upload failed:', err);
-      showToast(`Failed to upload logo: ${err?.message || 'Unknown error'}`, 'error');
+    } catch (uploadErr) {
+      console.error('Logo upload failed:', uploadErr);
+      showToast(`Failed to upload logo: ${uploadErr?.message || 'Unknown error'}`, 'error');
     } finally {
       setUploadingCount((c) => Math.max(0, c - 1));
     }
@@ -276,13 +304,29 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
                   alt="App logo preview"
                   className="w-20 h-20 rounded-md object-cover border border-outline-variant bg-surface"
                 />
-                <button
-                  type="button"
-                  onClick={() => logoInputRef.current?.click()}
-                  className="text-[12px] font-medium text-primary hover:underline"
-                >
-                  Change Logo
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="text-[12px] font-medium text-primary hover:underline"
+                  >
+                    Change
+                  </button>
+                  <span className="text-[12px] text-outline">•</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLogoEditor({
+                        src: iconUrl || DEFAULT_ICON,
+                        fileName: `${name.trim() || 'logo'}.png`,
+                        objectUrl: null,
+                      })
+                    }
+                    className="text-[12px] font-medium text-primary hover:underline"
+                  >
+                    Adjust
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 w-full">
                 <label className="flex flex-col gap-1">
@@ -583,6 +627,15 @@ export default function AppFormModal({ initialApp, onClose, onSave, showToast })
           </form>
         </div>
       </div>
+
+      {logoEditor && (
+        <LogoCropModal
+          imageSrc={logoEditor.src}
+          fileName={logoEditor.fileName}
+          onCancel={closeLogoEditor}
+          onApply={handleLogoCropApply}
+        />
+      )}
     </div>
   );
 }
