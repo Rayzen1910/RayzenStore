@@ -1,24 +1,7 @@
-import {
-  collection,
-  getDocs,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  doc,
-  query,
-  orderBy,
-} from 'firebase/firestore';
-import {
-  ref,
-  uploadBytesResumable,
-  getDownloadURL,
-  deleteObject,
-} from 'firebase/storage';
-import { db, storage, isFirebaseConfigured } from '../firebase';
+import { supabase, STORAGE_BUCKET, isSupabaseConfigured } from '../supabase';
 import { DEFAULT_APPS } from '../data/defaultApp';
 
 const LOCAL_STORAGE_KEY = 'rayzenstore_apps_v1';
-const APPS_COLLECTION = 'apps';
 
 function readLocalApps() {
   try {
@@ -43,16 +26,59 @@ function writeLocalApps(apps) {
   }
 }
 
+function fromRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    developer: row.developer || 'Rayzen Studio',
+    category: row.category || 'Games',
+    media: Array.isArray(row.media) ? row.media : ['web'],
+    vercelUrl: row.vercel_url || '',
+    githubUrl: row.github_url || '',
+    apkUrl: row.apk_url || '',
+    apkSize: row.apk_size || 'Web App',
+    version: row.version || '1.0.0',
+    iconUrl: row.icon_url || '',
+    bannerUrl: row.banner_url || '',
+    screenshots: Array.isArray(row.screenshots) ? row.screenshots : [],
+    isFeatured: Boolean(row.is_featured),
+    description: row.description || '',
+    createdAt: Number(row.created_at) || Date.now(),
+  };
+}
+
+function toRow(payload) {
+  return {
+    name: payload.name,
+    developer: payload.developer || 'Rayzen Studio',
+    category: payload.category || 'Games',
+    media: payload.media || ['web'],
+    vercel_url: payload.vercelUrl || '',
+    github_url: payload.githubUrl || '',
+    apk_url: payload.apkUrl || '',
+    apk_size: payload.media?.includes('apk')
+      ? payload.apkSize || '10.0 MB'
+      : 'Web App',
+    version: (payload.version || '1.0.0').replace(/^v/i, ''),
+    icon_url: payload.iconUrl || '',
+    banner_url: payload.bannerUrl || '',
+    screenshots: payload.screenshots || [],
+    is_featured: Boolean(payload.isFeatured),
+    description: payload.description || '',
+    created_at: payload.createdAt || Date.now(),
+  };
+}
+
 export async function fetchApps() {
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     return readLocalApps();
   }
-  const q = query(collection(db, APPS_COLLECTION), orderBy('createdAt', 'desc'));
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) {
-    return [];
-  }
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const { data, error } = await supabase
+    .from('apps')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data || []).map(fromRow);
 }
 
 export function fileToDataUrl(file) {
@@ -65,7 +91,7 @@ export function fileToDataUrl(file) {
 }
 
 export async function uploadFile(file, folder, onProgress) {
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     if (onProgress) onProgress(100);
     if (file.type.startsWith('image/')) {
       return await fileToDataUrl(file);
@@ -73,25 +99,19 @@ export async function uploadFile(file, folder, onProgress) {
     return URL.createObjectURL(file);
   }
 
+  if (onProgress) onProgress(30);
   const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-  const storageRef = ref(storage, `${folder}/${safeName}`);
-  const task = uploadBytesResumable(storageRef, file);
+  const filePath = `${folder}/${safeName}`;
 
-  return new Promise((resolve, reject) => {
-    task.on(
-      'state_changed',
-      (snap) => {
-        if (onProgress && snap.totalBytes > 0) {
-          onProgress(Math.round((snap.bytesTransferred / snap.totalBytes) * 100));
-        }
-      },
-      (err) => reject(err),
-      async () => {
-        const url = await getDownloadURL(task.snapshot.ref);
-        resolve(url);
-      }
-    );
-  });
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .upload(filePath, file, { upsert: true });
+
+  if (error) throw error;
+  if (onProgress) onProgress(100);
+
+  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+  return data.publicUrl;
 }
 
 export async function saveAppRecord(appPayload, existingId = null) {
@@ -116,7 +136,7 @@ export async function saveAppRecord(appPayload, existingId = null) {
     isBuiltInDemo: Boolean(appPayload.isBuiltInDemo),
   };
 
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     let apps = readLocalApps();
     if (cleanPayload.isFeatured) {
       apps = apps.map((a) =>
@@ -136,45 +156,67 @@ export async function saveAppRecord(appPayload, existingId = null) {
     return created;
   }
 
-  if (existingId) {
-    await updateDoc(doc(db, APPS_COLLECTION, existingId), cleanPayload);
-    return { ...cleanPayload, id: existingId };
+  if (cleanPayload.isFeatured) {
+    await supabase
+      .from('apps')
+      .update({ is_featured: false })
+      .eq('category', cleanPayload.category);
   }
-  const refDoc = await addDoc(collection(db, APPS_COLLECTION), cleanPayload);
-  return { ...cleanPayload, id: refDoc.id };
+
+  const row = toRow(cleanPayload);
+  if (existingId) {
+    const { data, error } = await supabase
+      .from('apps')
+      .update(row)
+      .eq('id', existingId)
+      .select()
+      .single();
+    if (error) throw error;
+    return fromRow(data);
+  }
+
+  const { data, error } = await supabase
+    .from('apps')
+    .insert(row)
+    .select()
+    .single();
+  if (error) throw error;
+  return fromRow(data);
 }
 
-async function tryDeleteStorageUrl(url) {
-  if (!isFirebaseConfigured || !url || !url.includes('firebasestorage.googleapis.com')) {
-    return;
-  }
-  try {
-    await deleteObject(ref(storage, url));
-  } catch {
-    // Ignore missing or external URLs
-  }
+function extractStoragePath(url) {
+  if (!url) return null;
+  const marker = `/object/public/${STORAGE_BUCKET}/`;
+  const idx = url.indexOf(marker);
+  return idx >= 0 ? decodeURIComponent(url.slice(idx + marker.length)) : null;
 }
 
 export async function deleteAppRecord(app) {
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     const next = readLocalApps().filter((a) => a.id !== app.id);
     writeLocalApps(next);
     return next;
   }
 
-  await Promise.all([
-    tryDeleteStorageUrl(app.iconUrl),
-    tryDeleteStorageUrl(app.bannerUrl),
-    tryDeleteStorageUrl(app.apkUrl),
-    ...(app.screenshots || []).map((s) => tryDeleteStorageUrl(s.url)),
-  ]);
-  await deleteDoc(doc(db, APPS_COLLECTION, app.id));
+  const paths = [
+    extractStoragePath(app.iconUrl),
+    extractStoragePath(app.bannerUrl),
+    extractStoragePath(app.apkUrl),
+    ...(app.screenshots || []).map((s) => extractStoragePath(s.url)),
+  ].filter(Boolean);
+
+  if (paths.length > 0) {
+    await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+  }
+
+  const { error } = await supabase.from('apps').delete().eq('id', app.id);
+  if (error) throw error;
   return await fetchApps();
 }
 
 export async function resetDemoApps() {
   const seed = JSON.parse(JSON.stringify(DEFAULT_APPS));
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseConfigured) {
     writeLocalApps(seed);
     return seed;
   }

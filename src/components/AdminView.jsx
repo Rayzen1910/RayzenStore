@@ -10,7 +10,7 @@ import {
   Database,
 } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
-import { isFirebaseConfigured } from '../firebase';
+import { isSupabaseConfigured } from '../supabase';
 
 export default function AdminView({
   apps,
@@ -107,7 +107,7 @@ export default function AdminView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {!isFirebaseConfigured && (
+          {!isSupabaseConfigured && (
             <button
               type="button"
               onClick={onResetDemo}
@@ -136,12 +136,12 @@ export default function AdminView({
         </div>
       </div>
 
-      {!isFirebaseConfigured && (
+      {!isSupabaseConfigured && (
         <div className="rounded-lg bg-surface-container border border-outline-variant p-4 flex items-start gap-3">
           <Database className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <div className="text-[13px] text-on-surface-variant">
             <span className="font-semibold text-on-surface">Local Preview Mode:</span>{' '}
-            Firebase env vars (<code className="text-primary">VITE_FIREBASE_*</code>) are not configured yet, so changes are saved in <code className="text-primary">localStorage</code>. Add your credentials to <code className="text-primary">.env</code> to sync with Cloud Firestore &amp; Storage.
+            Supabase env vars (<code className="text-primary">VITE_SUPABASE_URL</code> &amp; <code className="text-primary">VITE_SUPABASE_ANON_KEY</code>) are not configured yet, so changes are saved in <code className="text-primary">localStorage</code>. Add them to <code className="text-primary">.env</code> or Vercel Environment Variables to sync with Supabase.
           </div>
         </div>
       )}
