@@ -157,7 +157,7 @@
                 <span class="font-label text-label-md text-on-surface-variant">Admin Key</span>
                 <input id="admin-key-input" type="password" placeholder="Enter Admin Key" autocomplete="current-password" class="w-full rounded bg-surface border border-outline-variant px-md py-sm text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
               </label>
-              <p id="lock-error" class="hidden text-body-md text-error">Incorrect key. Try "atarapp".</p>
+              <p id="lock-error" class="hidden text-body-md text-error">Incorrect admin key. Please try again.</p>
               <button type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90 transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_open</span>
                 <span class="font-label text-label-lg">Unlock Admin</span>
@@ -376,7 +376,7 @@
     let draftScreenshots = [];
     let pendingDeleteId = null;
 
-    const ADMIN_SESSION_KEY = 'atarstore_admin_unlocked';
+    const ADMIN_STORAGE_KEY = 'atarstore_admin_unlocked';
 
     function showUnlockedDashboard() {
       document.getElementById('admin-lock-screen').classList.add('hidden');
@@ -387,7 +387,7 @@
     }
 
     function lockAdmin() {
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      localStorage.removeItem(ADMIN_STORAGE_KEY);
       document.getElementById('admin-unlocked-screen').classList.add('hidden');
       document.getElementById('admin-unlocked-screen').classList.remove('flex');
       document.getElementById('admin-fab').classList.add('hidden');
@@ -403,7 +403,7 @@
       const err = document.getElementById('lock-error');
       if (val === 'atarapp') {
         err.classList.add('hidden');
-        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        localStorage.setItem(ADMIN_STORAGE_KEY, '1');
         showUnlockedDashboard();
         AtarStore.showToast('Admin Mode unlocked', 'success');
         const editId = new URLSearchParams(window.location.search).get('edit');
@@ -651,7 +651,7 @@
     renderAdminList();
 
     const params = new URLSearchParams(window.location.search);
-    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+    if (localStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
       showUnlockedDashboard();
       if (params.get('edit')) {
         openAppModal(params.get('edit'));
