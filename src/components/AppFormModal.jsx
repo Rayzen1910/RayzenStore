@@ -1,0 +1,468 @@
+import React, { useRef, useState } from 'react';
+import { X, Image as ImageIcon, Upload, Plus } from 'lucide-react';
+import { DEFAULT_ICON } from '../data/defaultApp';
+import { uploadFile } from '../services/appService';
+
+export default function AppFormModal({ initialApp, onClose, onSave, showToast }) {
+  const isEdit = Boolean(initialApp);
+  const [name, setName] = useState(initialApp?.name || '');
+  const [category, setCategory] = useState(initialApp?.category || 'Games');
+  const [hasWeb, setHasWeb] = useState(
+    initialApp ? Boolean(initialApp.media?.includes('web')) : true
+  );
+  const [hasApk, setHasApk] = useState(
+    initialApp ? Boolean(initialApp.media?.includes('apk')) : true
+  );
+  const [version, setVersion] = useState(initialApp?.version || '1.0.0');
+  const [vercelUrl, setVercelUrl] = useState(initialApp?.vercelUrl || '');
+  const [githubUrl, setGithubUrl] = useState(initialApp?.githubUrl || '');
+  const [iconUrl, setIconUrl] = useState(initialApp?.iconUrl || DEFAULT_ICON);
+  const [bannerUrl, setBannerUrl] = useState(initialApp?.bannerUrl || '');
+  const [bannerLabel, setBannerLabel] = useState(
+    initialApp?.bannerUrl ? 'Banner uploaded' : 'Optional 16:9 banner'
+  );
+  const [apkUrl, setApkUrl] = useState(initialApp?.apkUrl || '');
+  const [apkSize, setApkSize] = useState(initialApp?.apkSize || '10.0 MB');
+  const [apkLabel, setApkLabel] = useState(
+    initialApp?.apkUrl ? 'Existing APK attached' : 'Click to upload .apk'
+  );
+  const [apkProgress, setApkProgress] = useState(null);
+  const [screenshots, setScreenshots] = useState(initialApp?.screenshots || []);
+  const [isFeatured, setIsFeatured] = useState(Boolean(initialApp?.isFeatured));
+  const [description, setDescription] = useState(initialApp?.description || '');
+  const [saving, setSaving] = useState(false);
+
+  const logoInputRef = useRef(null);
+  const apkInputRef = useRef(null);
+  const bannerInputRef = useRef(null);
+  const screenshotInputRef = useRef(null);
+
+  const handleLogoChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await uploadFile(file, 'logos');
+      setIconUrl(url);
+      showToast('Logo ready', 'success');
+    } catch {
+      showToast('Failed to upload logo', 'error');
+    }
+  };
+
+  const handleBannerChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setBannerLabel('Uploading...');
+      const url = await uploadFile(file, 'banners');
+      setBannerUrl(url);
+      setBannerLabel(file.name);
+      showToast('Banner uploaded', 'success');
+    } catch {
+      setBannerLabel('Upload failed');
+      showToast('Failed to upload banner', 'error');
+    }
+  };
+
+  const handleApkChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const sizeMb = `${(file.size / (1024 * 1024)).toFixed(1)} MB`;
+    setApkSize(sizeMb);
+    setApkLabel(file.name);
+    setApkProgress(0);
+    try {
+      const url = await uploadFile(file, 'apks', (pct) => setApkProgress(pct));
+      setApkUrl(url);
+      setApkProgress(100);
+      showToast(`${file.name} (${sizeMb}) ready`, 'success');
+    } catch {
+      setApkProgress(null);
+      showToast('Failed to upload APK', 'error');
+    }
+  };
+
+  const detectRatio = (file) =>
+    new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        const ratio = img.width >= img.height ? '16:9' : '9:16';
+        URL.revokeObjectURL(objUrl);
+        resolve(ratio);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve('9:16');
+      };
+      img.src = objUrl;
+    });
+
+  const handleScreenshotsChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    for (const file of files) {
+      try {
+        const [ratio, url] = await Promise.all([
+          detectRatio(file),
+          uploadFile(file, 'screenshots'),
+        ]);
+        setScreenshots((prev) => [...prev, { url, ratio, name: file.name }]);
+      } catch {
+        showToast(`Failed to upload ${file.name}`, 'error');
+      }
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      showToast('App Name is required', 'error');
+      return;
+    }
+    const media = [];
+    if (hasWeb) media.push('web');
+    if (hasApk) media.push('apk');
+    if (media.length === 0) {
+      showToast('Select at least one platform (Web or App APK)', 'error');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await onSave(
+        {
+          name: name.trim(),
+          category,
+          media,
+          vercelUrl: hasWeb ? vercelUrl.trim() : '',
+          githubUrl: githubUrl.trim(),
+          apkUrl: hasApk ? apkUrl : '',
+          apkSize: hasApk ? apkSize : 'Web App',
+          version: version.trim() || '1.0.0',
+          iconUrl,
+          bannerUrl,
+          screenshots: screenshots.map(({ url, ratio, name: sName }) => ({
+            url,
+            ratio,
+            ...(sName ? { name: sName } : {}),
+          })),
+          isFeatured,
+          description: description.trim(),
+          createdAt: initialApp?.createdAt || Date.now(),
+          isBuiltInDemo: initialApp?.isBuiltInDemo || false,
+        },
+        initialApp?.id || null
+      );
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-surface/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="w-full max-w-2xl rounded-xl bg-surface-container border border-outline-variant text-on-surface shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+        <div className="p-6 flex flex-col gap-5">
+          <header className="flex items-center justify-between gap-4">
+            <h2 className="font-headline text-[18px] font-semibold text-on-surface">
+              {isEdit ? `Edit ${initialApp.name}` : 'Add New App'}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </header>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleLogoChange}
+            />
+            <input
+              ref={apkInputRef}
+              type="file"
+              accept=".apk"
+              className="hidden"
+              onChange={handleApkChange}
+            />
+            <input
+              ref={bannerInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleBannerChange}
+            />
+            <input
+              ref={screenshotInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={handleScreenshotsChange}
+            />
+
+            {/* Logo + Name/Category */}
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              <div className="flex flex-col items-center gap-1.5 shrink-0">
+                <img
+                  src={iconUrl || DEFAULT_ICON}
+                  alt="App logo preview"
+                  className="w-20 h-20 rounded-md object-cover border border-outline-variant bg-surface"
+                />
+                <button
+                  type="button"
+                  onClick={() => logoInputRef.current?.click()}
+                  className="text-[12px] font-medium text-primary hover:underline"
+                >
+                  Change Logo
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 w-full">
+                <label className="flex flex-col gap-1">
+                  <span className="text-[12px] font-medium text-on-surface-variant">
+                    App Name
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Orbit Dash"
+                    className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="text-[12px] font-medium text-on-surface-variant">
+                    Category
+                  </span>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  >
+                    <option value="Games">Games</option>
+                    <option value="Tools">Tools</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            {/* Media Checkboxes + Version */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+              <div className="flex flex-col gap-1">
+                <span className="text-[12px] font-medium text-on-surface-variant">
+                  Supported Media
+                </span>
+                <div className="flex items-center gap-6 py-2">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasWeb}
+                      onChange={(e) => setHasWeb(e.target.checked)}
+                      className="rounded bg-surface border-outline-variant text-primary focus:ring-primary"
+                    />
+                    <span className="text-[14px] text-on-surface">Web</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasApk}
+                      onChange={(e) => setHasApk(e.target.checked)}
+                      className="rounded bg-surface border-outline-variant text-primary focus:ring-primary"
+                    />
+                    <span className="text-[14px] text-on-surface">App (APK)</span>
+                  </label>
+                </div>
+              </div>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] font-medium text-on-surface-variant">
+                  Version
+                </span>
+                <input
+                  type="text"
+                  value={version}
+                  onChange={(e) => setVersion(e.target.value)}
+                  placeholder="1.0.0"
+                  className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                />
+              </label>
+            </div>
+
+            {/* URLs */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {hasWeb && (
+                <label className="flex flex-col gap-1">
+                  <span className="text-[12px] font-medium text-on-surface-variant">
+                    Vercel URL
+                  </span>
+                  <input
+                    type="url"
+                    value={vercelUrl}
+                    onChange={(e) => setVercelUrl(e.target.value)}
+                    placeholder="https://your-app.vercel.app"
+                    className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                  />
+                </label>
+              )}
+              <label className={`flex flex-col gap-1 ${!hasWeb ? 'sm:col-span-2' : ''}`}>
+                <span className="text-[12px] font-medium text-on-surface-variant">
+                  GitHub Repository URL (Optional)
+                </span>
+                <input
+                  type="url"
+                  value={githubUrl}
+                  onChange={(e) => setGithubUrl(e.target.value)}
+                  placeholder="https://github.com/..."
+                  className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                />
+              </label>
+            </div>
+
+            {/* Direct APK & Banner Upload */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {hasApk && (
+                <button
+                  type="button"
+                  onClick={() => apkInputRef.current?.click()}
+                  className="text-left rounded-md border border-dashed border-outline-variant bg-surface p-3.5 flex flex-col gap-1.5 hover:border-primary transition-colors"
+                >
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-[12px] font-medium text-on-surface inline-flex items-center gap-1.5">
+                      <Upload className="w-3.5 h-3.5 text-primary" />
+                      Direct .apk Upload
+                    </span>
+                    <span className="text-[12px] font-medium text-primary tabular-nums">
+                      {apkSize}
+                    </span>
+                  </div>
+                  <p className="text-[13px] text-on-surface-variant truncate w-full">
+                    {apkLabel}
+                  </p>
+                  {apkProgress !== null && (
+                    <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                      <div
+                        className="h-full bg-primary transition-all"
+                        style={{ width: `${apkProgress}%` }}
+                      />
+                    </div>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => bannerInputRef.current?.click()}
+                className={`text-left rounded-md border border-dashed border-outline-variant bg-surface p-3.5 flex flex-col gap-1.5 hover:border-primary transition-colors ${
+                  !hasApk ? 'sm:col-span-2' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="text-[12px] font-medium text-on-surface">
+                    Banner Image (Optional)
+                  </span>
+                  <ImageIcon className="w-4 h-4 text-primary" />
+                </div>
+                <p className="text-[13px] text-on-surface-variant truncate w-full">
+                  {bannerLabel}
+                </p>
+              </button>
+            </div>
+
+            {/* Featured Banner Checkbox */}
+            <label className="inline-flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                className="rounded bg-surface border-outline-variant text-primary focus:ring-primary"
+              />
+              <span className="text-[14px] text-on-surface">
+                Set as Featured Banner
+              </span>
+            </label>
+
+            {/* Multi-Screenshot Uploader */}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-medium text-on-surface-variant">
+                Screenshots (auto-detects 9:16 or 16:9)
+              </span>
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-md bg-surface border border-outline-variant">
+                {screenshots.map((shot, idx) => (
+                  <span
+                    key={`${shot.url}-${idx}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high border border-outline-variant text-[12px]"
+                  >
+                    <span className="text-on-surface max-w-[140px] truncate">
+                      {shot.name || `Screenshot ${idx + 1}`}
+                    </span>
+                    <span className="text-primary font-medium">{shot.ratio}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setScreenshots((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label="Remove screenshot"
+                      className="text-on-surface-variant hover:text-error"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => screenshotInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-outline-variant text-primary hover:bg-surface-container-high text-[12px] font-medium"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Screenshot</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Description */}
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-medium text-on-surface-variant">
+                Description
+              </span>
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe your app..."
+                className="w-full rounded bg-surface border border-outline-variant px-3.5 py-2 text-[14px] text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <footer className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-2.5 min-h-[44px] rounded-full text-on-surface-variant hover:bg-surface-container-high font-label text-[14px] font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-6 py-2.5 min-h-[44px] rounded-full bg-primary text-on-primary hover:opacity-90 disabled:opacity-50 font-label text-[14px] font-semibold"
+              >
+                {saving ? 'Saving...' : 'Save Release'}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

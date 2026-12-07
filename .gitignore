@@ -1,3 +1,7 @@
+node_modules/
+dist/
+.env
+.env.local
 stitch_atarstore_portfolio_app_store/
 .DS_Store
 Thumbs.db
