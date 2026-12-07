@@ -194,15 +194,8 @@ export default function StorefrontView({
           <div className="rounded-lg bg-surface-container border border-outline-variant p-8 text-center flex flex-col items-center gap-3">
             <PackageOpen className="w-8 h-8 text-on-surface-variant" />
             <p className="text-[14px] text-on-surface-variant">
-              No apps found in this view.
+              No apps published yet.
             </p>
-            <button
-              type="button"
-              onClick={onResetDemo}
-              className="px-4 py-2 rounded-full border border-outline-variant text-on-surface hover:bg-surface-container-high text-[13px] font-medium"
-            >
-              Restore Preview App
-            </button>
           </div>
         ) : (
           <ul className="flex flex-col gap-1">

@@ -17,7 +17,7 @@ import {
 import { db, storage, isFirebaseConfigured } from '../firebase';
 import { DEFAULT_APPS } from '../data/defaultApp';
 
-const LOCAL_STORAGE_KEY = 'atarstore_apps_v2';
+const LOCAL_STORAGE_KEY = 'rayzenstore_apps_v1';
 const APPS_COLLECTION = 'apps';
 
 function readLocalApps() {

@@ -95,29 +95,4 @@ const SCREENSHOT_PORTRAIT_2 = svgDataUri(`
   </svg>
 `);
 
-export const DEFAULT_APPS = [
-  {
-    id: 'orbit-dash',
-    name: 'Orbit Dash',
-    developer: 'Rayzen Studio',
-    category: 'Games',
-    media: ['web', 'apk'],
-    vercelUrl: 'https://orbit-dash.vercel.app',
-    githubUrl: 'https://github.com/Rayzen1910/RayzenStore',
-    apkUrl: '',
-    apkSize: '11.8 MB',
-    version: '1.4.0',
-    iconUrl: DEFAULT_ICON,
-    bannerUrl: DEFAULT_BANNER,
-    screenshots: [
-      { url: SCREENSHOT_PORTRAIT_1, ratio: '9:16', name: 'portrait_gameplay.svg' },
-      { url: SCREENSHOT_LANDSCAPE, ratio: '16:9', name: 'widescreen_arena.svg' },
-      { url: SCREENSHOT_PORTRAIT_2, ratio: '9:16', name: 'orbital_hangar.svg' },
-    ],
-    isFeatured: true,
-    description:
-      'Orbit Dash is a fast-paced one-tap arcade runner built by Rayzen Studio. Switch between inner and outer orbital rings in real time, collect cyan energy cores, and survive escalating speed waves at 60 FPS.',
-    createdAt: 1733550000000,
-    isBuiltInDemo: true,
-  },
-];
+export const DEFAULT_APPS = [];
