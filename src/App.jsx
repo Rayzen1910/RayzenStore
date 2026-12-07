@@ -52,7 +52,7 @@ export default function App() {
   const [formModalState, setFormModalState] = useState({ open: false, app: null });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [previewApp, setPreviewApp] = useState(null);
-  const [lightboxSrc, setLightboxSrc] = useState(null);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [toast, setToast] = useState(null);
   const appsRef = useRef(apps);
 
@@ -83,7 +83,7 @@ export default function App() {
     const handlePopState = (event) => {
       const st = event.state;
       if (!st || !st.rayzen) {
-        setLightboxSrc(null);
+        setLightboxIndex(null);
         setPreviewApp(null);
         setFormModalState({ open: false, app: null });
         setDeleteTarget(null);
@@ -96,7 +96,7 @@ export default function App() {
       setSelectedApp(
         st.appId ? appsRef.current.find((a) => a.id === st.appId) || null : null
       );
-      if (st.overlay !== 'lightbox') setLightboxSrc(null);
+      if (st.overlay !== 'lightbox') setLightboxIndex(null);
       if (st.overlay !== 'preview') setPreviewApp(null);
       if (st.overlay !== 'form') setFormModalState({ open: false, app: null });
       if (st.overlay !== 'delete') setDeleteTarget(null);
@@ -227,13 +227,13 @@ export default function App() {
   }, []);
 
   const openLightbox = useCallback(
-    (src) => {
+    (index) => {
       pushNavState({
         tab: activeTab,
         appId: selectedApp?.id || null,
         overlay: 'lightbox',
       });
-      setLightboxSrc(src);
+      setLightboxIndex(index);
     },
     [activeTab, selectedApp?.id, pushNavState]
   );
@@ -242,7 +242,7 @@ export default function App() {
     if (window.history.state?.rayzen && window.history.state?.overlay === 'lightbox') {
       window.history.back();
     } else {
-      setLightboxSrc(null);
+      setLightboxIndex(null);
     }
   }, []);
 
@@ -413,7 +413,7 @@ export default function App() {
             onOpenWeb={handleOpenWeb}
             onInstallApk={(app) => triggerApkDownload(app, showToast)}
             onShare={handleShare}
-            lightboxSrc={lightboxSrc}
+            lightboxIndex={lightboxIndex}
             onOpenLightbox={openLightbox}
             onCloseLightbox={closeLightbox}
           />

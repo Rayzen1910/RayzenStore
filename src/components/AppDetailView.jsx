@@ -11,9 +11,9 @@ import {
   ChevronDown,
   ChevronUp,
   Sparkles,
-  X,
 } from 'lucide-react';
 import { DEFAULT_ICON } from '../data/defaultApp';
+import ScreenshotLightbox from './ScreenshotLightbox';
 
 export default function AppDetailView({
   app,
@@ -21,11 +21,11 @@ export default function AppDetailView({
   onOpenWeb,
   onInstallApk,
   onShare,
-  lightboxSrc: controlledLightboxSrc,
+  lightboxIndex: controlledLightboxIndex,
   onOpenLightbox,
   onCloseLightbox,
 }) {
-  const [localLightboxSrc, setLocalLightboxSrc] = useState(null);
+  const [localLightboxIndex, setLocalLightboxIndex] = useState(null);
   const [isAboutExpanded, setIsAboutExpanded] = useState(false);
   const [isWhatsNewExpanded, setIsWhatsNewExpanded] = useState(false);
 
@@ -36,20 +36,22 @@ export default function AppDetailView({
 
   if (!app) return null;
 
-  const lightboxSrc =
-    controlledLightboxSrc !== undefined ? controlledLightboxSrc : localLightboxSrc;
-  const handleOpenLightbox = (src) => {
+  const lightboxIndex =
+    controlledLightboxIndex !== undefined
+      ? controlledLightboxIndex
+      : localLightboxIndex;
+  const handleOpenLightbox = (index) => {
     if (onOpenLightbox) {
-      onOpenLightbox(src);
+      onOpenLightbox(index);
     } else {
-      setLocalLightboxSrc(src);
+      setLocalLightboxIndex(index);
     }
   };
   const handleCloseLightbox = () => {
     if (onCloseLightbox) {
       onCloseLightbox();
     } else {
-      setLocalLightboxSrc(null);
+      setLocalLightboxIndex(null);
     }
   };
 
@@ -261,7 +263,7 @@ export default function AppDetailView({
                 <button
                   key={`${shot.url}-${i}`}
                   type="button"
-                  onClick={() => handleOpenLightbox(shot.url)}
+                  onClick={() => handleOpenLightbox(i)}
                   className={`shrink-0 h-72 ${
                     shot.ratio === '16:9' ? 'aspect-[16/9]' : 'aspect-[9/16]'
                   } rounded-md overflow-hidden border border-outline-variant bg-surface-container hover:border-primary transition-colors`}
@@ -373,26 +375,14 @@ export default function AppDetailView({
         </section>
       </div>
 
-      {/* Screenshot Lightbox */}
-      {lightboxSrc && (
-        <div
-          className="fixed inset-0 z-50 bg-surface/95 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={handleCloseLightbox}
-        >
-          <button
-            type="button"
-            onClick={handleCloseLightbox}
-            aria-label="Close screenshot"
-            className="fixed top-4 right-4 w-10 h-10 rounded-full bg-surface-container border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container-high"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <img
-            src={lightboxSrc}
-            alt="Expanded screenshot"
-            className="max-h-[85vh] max-w-[92vw] rounded-lg border border-outline-variant object-contain"
-          />
-        </div>
+      {/* Swipeable Screenshot Lightbox */}
+      {lightboxIndex !== null && screenshots.length > 0 && (
+        <ScreenshotLightbox
+          screenshots={screenshots}
+          initialIndex={lightboxIndex}
+          appName={app.name}
+          onClose={handleCloseLightbox}
+        />
       )}
     </div>
   );
